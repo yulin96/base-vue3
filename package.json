@@ -24,7 +24,7 @@
     "format": "oxfmt"
   },
   "dependencies": {
-    "@lucide/vue": "^1.82.0",
+    "@lucide/vue": "^1.83.0",
     "@number-flow/vue": "^0.5.2",
     "@vant/area-data": "^2.2.0",
     "@vant/auto-import-resolver": "^1.3.0",
