@@ -86,7 +86,7 @@
     "oxlint": "~1.95.0",
     "postcss-preset-env": "^11.6.3",
     "rollup-plugin-visualizer": "^7.3.0",
-    "sharp": "^0.35.5",
+    "sharp": "^0.35.6",
     "tailwind-merge": "^3.7.1",
     "tailwindcss": "^4.3.5",
     "terser": "^5.51.4",
