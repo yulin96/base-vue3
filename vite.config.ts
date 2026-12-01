@@ -106,11 +106,13 @@ export default defineConfig(async ({ command, mode }) => {
         region: 'oss-cn-beijing',
         alias: process.env.zBucketAlias || '',
         uploadDir: `mm/oss-root/${ossRootDir}`,
-        skip: ['**/*.html', '**/pluginWebUpdateNotice/**'],
         overwrite: true,
-        autoDelete: true,
 
+        skip: ['**/*.html', '**/pluginWebUpdateNotice/**'],
+        autoDelete: true,
         configBase: `${process.env.zBucketAlias || ''}/mm/oss-root/${ossRootDir}`,
+
+        // manifest: true,
       }),
       vitePluginOrganizeResource({
         config: {
@@ -234,7 +236,6 @@ export default defineConfig(async ({ command, mode }) => {
     },
     server: {
       host: '0.0.0.0',
-      port: 3020,
       hmr: true,
       forwardConsole: true,
     },
