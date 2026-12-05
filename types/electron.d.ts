@@ -125,6 +125,7 @@ type AppConfig = FixedAppConfig & {
   hideCursor: boolean
   disableZoom: boolean
   disableSelect: boolean
+  cameraMirror: boolean
   hardwareAcceleration: HardwareAccelerationMode
   autoLaunch: boolean
   alwaysOnTop: boolean
