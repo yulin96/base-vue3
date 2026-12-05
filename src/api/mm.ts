@@ -1,10 +1,9 @@
 import type { AxiosRequestConfig } from 'axios'
 
+import { toApiResult } from '@/api/result'
 import type { ResData } from '@/api/types'
 import { services } from '@/config/services'
 import { useLockRequest } from '@/hooks/network/useLockRequest'
-
-type ApiResult<T> = [null, ResData<T>] | [Error, null]
 
 export type TProjectSwitch = {
   id: number
@@ -61,58 +60,42 @@ const { get: getProjectStats } = useLockRequest(true, 0)
 const { get: getPublicProjects } = useLockRequest()
 const { get: getIpInfo } = useLockRequest(true, 0)
 
-export function apiProjectSwitch(params: { name: string; projectId?: number }, config?: AxiosRequestConfig) {
-  return new Promise<ApiResult<TProjectSwitch>>((resolve) => {
-    getProjectSwitch<ResData<TProjectSwitch>>('/switches', params, { ...config, baseURL: services.mm.baseURL })
-      .then((res) => resolve([null, res]))
-      .catch((err: Error) => resolve([err, null]))
-  })
+export async function apiProjectSwitch(params: { name: string; projectId?: number }, config?: AxiosRequestConfig) {
+  return toApiResult(
+    getProjectSwitch<ResData<TProjectSwitch>>('/switches', params, { ...config, baseURL: services.mm.baseURL }),
+  )
 }
 
-export function apiProjectSwitches(params: { projectId?: number } = {}, config?: AxiosRequestConfig) {
-  return new Promise<ApiResult<TProjectSwitch[]>>((resolve) => {
-    getProjectSwitches<ResData<TProjectSwitch[]>>('/switches', params, { ...config, baseURL: services.mm.baseURL })
-      .then((res) => resolve([null, res]))
-      .catch((err: Error) => resolve([err, null]))
-  })
+export async function apiProjectSwitches(params: { projectId?: number } = {}, config?: AxiosRequestConfig) {
+  return toApiResult(
+    getProjectSwitches<ResData<TProjectSwitch[]>>('/switches', params, { ...config, baseURL: services.mm.baseURL }),
+  )
 }
 
 export function apiRecordStat(data: TStatRecordInput, config?: AxiosRequestConfig) {
   const requestConfig = { ...config, baseURL: services.mm.baseURL, postEncrypt: false }
-  return new Promise<ApiResult<TStatRecord>>((resolve) => {
-    postStatRecord<ResData<TStatRecord>>('/stats/record', data, requestConfig)
-      .then((res) => resolve([null, res]))
-      .catch((err: Error) => resolve([err, null]))
-  })
+  return toApiResult(postStatRecord<ResData<TStatRecord>>('/stats/record', data, requestConfig))
 }
 
-export function apiProjectStats(
+export async function apiProjectStats(
   projectId: string,
   params: { startDate?: string; endDate?: string } = {},
   config?: AxiosRequestConfig,
 ) {
-  return new Promise<ApiResult<TProjectStats>>((resolve) => {
+  return toApiResult(
     getProjectStats<ResData<TProjectStats>>(`/stats/${encodeURIComponent(projectId)}`, params, {
       ...config,
       baseURL: services.mm.baseURL,
-    })
-      .then((res) => resolve([null, res]))
-      .catch((err: Error) => resolve([err, null]))
-  })
+    }),
+  )
 }
 
-export function apiPublicProjects(config?: AxiosRequestConfig) {
-  return new Promise<ApiResult<TPublicProjects>>((resolve) => {
-    getPublicProjects<ResData<TPublicProjects>>('/projects', undefined, { ...config, baseURL: services.mm.baseURL })
-      .then((res) => resolve([null, res]))
-      .catch((err: Error) => resolve([err, null]))
-  })
+export async function apiPublicProjects(config?: AxiosRequestConfig) {
+  return toApiResult(
+    getPublicProjects<ResData<TPublicProjects>>('/projects', undefined, { ...config, baseURL: services.mm.baseURL }),
+  )
 }
 
-export function apiIpInfo(params: { ip?: string } = {}, config?: AxiosRequestConfig) {
-  return new Promise<ApiResult<TIpInfo>>((resolve) => {
-    getIpInfo<ResData<TIpInfo>>('/ip', params, { ...config, baseURL: services.mm.baseURL })
-      .then((res) => resolve([null, res]))
-      .catch((err: Error) => resolve([err, null]))
-  })
+export async function apiIpInfo(params: { ip?: string } = {}, config?: AxiosRequestConfig) {
+  return toApiResult(getIpInfo<ResData<TIpInfo>>('/ip', params, { ...config, baseURL: services.mm.baseURL }))
 }

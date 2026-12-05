@@ -7,6 +7,7 @@ const COMPAT_TRANSFORM =
   'rotate(var(--tw-compat-rotate, 0deg)) ' +
   'scale3d(var(--tw-compat-scale-x, 1), var(--tw-compat-scale-y, 1), var(--tw-compat-scale-z, 1))'
 const TRANSFORM_AXES = ['x', 'y', 'z']
+const VIEWPORT_UNIT = /\d(?:d|l|s)v(?:h|w|b|i|min|max)\b/gi
 
 function toScaleNumber(value: string): string {
   const trimmed = value.trim()
@@ -26,6 +27,24 @@ export function legacyCssCompat(): PostcssPlugin {
   return {
     postcssPlugin: 'legacy-css-compat',
     Once(root, { AtRule, Declaration, Rule }) {
+      root.walkDecls((declaration) => {
+        if (!declaration.value.includes('var(')) return
+        const units = [...declaration.value.matchAll(VIEWPORT_UNIT)].map((match) => match[0].slice(1).toLowerCase())
+        if (!units.length) return
+
+        for (let ancestor = declaration.parent; ancestor && ancestor.type !== 'root'; ancestor = ancestor.parent) {
+          if (ancestor.type !== 'atrule' || ancestor.name !== 'supports') continue
+          const query = ancestor.params.toLowerCase()
+          if (
+            !/\b(?:not|or)\b/.test(query) &&
+            units.every((unit) => new RegExp(`:\\s*[\\d.]+${unit}\\s*\\)`).test(query))
+          ) {
+            return
+          }
+        }
+        throw declaration.error('Guard viewport units used with var() in a positive @supports query.')
+      })
+
       // 1. 解包 Tailwind v4 的 @layer properties，移除空声明，并拆分 Safari < 15.4 不支持的 ::backdrop
       root.walkAtRules('layer', (atRule) => {
         if (atRule.params.trim() !== 'properties') return

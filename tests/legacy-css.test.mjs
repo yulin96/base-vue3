@@ -1,0 +1,36 @@
+import assert from 'node:assert/strict'
+import { createRequire } from 'node:module'
+import { test } from 'node:test'
+
+import { legacyCssCompat } from '../build/legacyCssCompat.ts'
+
+const requireFromVite = createRequire(import.meta.resolve('vite/package.json'))
+const postcss = requireFromVite('postcss')
+
+function compile(css) {
+  return postcss([legacyCssCompat()]).process(css, { from: 'fixture.css' }).css
+}
+
+test('requires the matching positive feature query for viewport units mixed with var()', () => {
+  const unsafe = '.content { min-height: max(var(--height, 100vh), 100dvh); }'
+  assert.throws(() => compile(unsafe), /Guard viewport units/)
+  assert.throws(() => compile(`@supports not (min-height: 100dvh) { ${unsafe} }`), /Guard viewport units/)
+  assert.throws(() => compile(`@supports (min-height: 100svh) { ${unsafe} }`), /Guard viewport units/)
+  assert.doesNotThrow(() => compile(`@supports (min-height: 100dvh) { @media screen { ${unsafe} } }`))
+  assert.doesNotThrow(() => compile('.content { min-height: max(var(--height), 100vh); }'))
+})
+
+test('preserves the compiled fallbacks for properties, transform and :where()', () => {
+  const css = compile(`
+    @layer properties { *, ::backdrop { --foo: initial; } }
+    .translate { translate: 12px 4px; }
+    .rotate-none { rotate: none; }
+    :where(.space-y-5 > :not(:last-child)) { margin-bottom: 5px; }
+  `)
+  assert.doesNotMatch(css, /@layer properties/)
+  assert.match(css, /::backdrop\s*\{ --foo: initial/)
+  assert.match(css, /@supports not \(translate: 0\)/)
+  assert.match(css, /--tw-translate-x: 12px/)
+  assert.match(css, /\.rotate-none\s*\{ --tw-compat-rotate: 0deg/)
+  assert.match(css, /html\.no-css-where \.space-y-5/)
+})

@@ -1,0 +1,71 @@
+prefix_rule(
+    pattern = ["git", "push"],
+    decision = "prompt",
+    justification = "推送会修改远端分支或标签，请核对远端和目标引用。",
+    match = ["git push origin main", "git push --delete origin old-branch"],
+    not_match = ["git status --short", "git diff --cached"],
+)
+
+prefix_rule(
+    pattern = ["git", "reset", "--hard"],
+    decision = "prompt",
+    justification = "硬重置会丢弃工作区或暂存区改动。",
+    match = ["git reset --hard HEAD"],
+    not_match = ["git reset --soft HEAD~1", "git reset -- path/to/file"],
+)
+
+prefix_rule(
+    pattern = ["git", "clean", ["-f", "--force", "-fd", "-df", "-fx", "-xf", "-fdx", "-dfx", "-xdf", "-dxf", "-fxd", "-xfd"]],
+    decision = "prompt",
+    justification = "强制清理会删除未跟踪文件。",
+    match = ["git clean -fd", "git clean -fdx"],
+    not_match = ["git clean -n", "git clean -ndx"],
+)
+
+prefix_rule(
+    pattern = ["pnpm", ["build:deploy", "build:deploy:test", "deploy:prod", "deploy:test"]],
+    decision = "prompt",
+    justification = "此脚本可能上传构建产物，请核对发布环境和目录。",
+    match = ["pnpm build:deploy", "pnpm build:deploy:test", "pnpm deploy:prod", "pnpm deploy:test"],
+    not_match = ["pnpm check", "pnpm build", "pnpm build:only"],
+)
+
+prefix_rule(
+    pattern = [["pnpm", "npm"], "run", ["build:deploy", "build:deploy:test", "deploy:prod", "deploy:test"]],
+    decision = "prompt",
+    justification = "此脚本可能上传构建产物，请核对发布环境和目录。",
+    match = ["pnpm run build:deploy", "npm run deploy:test"],
+    not_match = ["pnpm run build:only", "npm run check"],
+)
+
+prefix_rule(
+    pattern = ["pnpm", "exec", "vite", "build", "--mode", ["deploy", "deploy-test"]],
+    decision = "prompt",
+    justification = "Vite 发布模式可能上传构建产物。",
+    match = ["pnpm exec vite build --mode deploy", "pnpm exec vite build --mode deploy-test"],
+    not_match = ["pnpm exec vite build", "pnpm exec vite build --mode production"],
+)
+
+prefix_rule(
+    pattern = ["vite", "build", "--mode", ["deploy", "deploy-test"]],
+    decision = "prompt",
+    justification = "Vite 发布模式可能上传构建产物。",
+    match = ["vite build --mode deploy", "vite build --mode deploy-test"],
+    not_match = ["vite build", "vite build --mode production"],
+)
+
+prefix_rule(
+    pattern = ["pnpm", "exec", "vite", "build", ["--mode=deploy", "--mode=deploy-test"]],
+    decision = "prompt",
+    justification = "Vite 发布模式可能上传构建产物。",
+    match = ["pnpm exec vite build --mode=deploy", "pnpm exec vite build --mode=deploy-test"],
+    not_match = ["pnpm exec vite build --mode=production"],
+)
+
+prefix_rule(
+    pattern = ["vite", "build", ["--mode=deploy", "--mode=deploy-test"]],
+    decision = "prompt",
+    justification = "Vite 发布模式可能上传构建产物。",
+    match = ["vite build --mode=deploy", "vite build --mode=deploy-test"],
+    not_match = ["vite build --mode=production"],
+)

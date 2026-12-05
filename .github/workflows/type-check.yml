@@ -19,6 +19,8 @@ jobs:
             cmd: pnpm type-check
           - name: lint
             cmd: pnpm lint
+          - name: test
+            cmd: pnpm test
           - name: build
             cmd: pnpm build:only
 

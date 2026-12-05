@@ -40,7 +40,7 @@ defineExpose({ toggleCode })
 
 <template>
   <div ref="qrCodeRef" class="relative z-20" v-bind="$attrs" @click="toggleCode()">
-    <img class="h-full w-full" :src="code" />
+    <img class="h-full w-full" :src="code" alt="二维码" />
   </div>
   <van-overlay :show="isBig" class="z-10" @click="toggleCode()"></van-overlay>
 </template>
