@@ -18,6 +18,9 @@ test('requires the matching positive feature query for viewport units mixed with
   assert.throws(() => compile(`@supports (min-height: 100svh) { ${unsafe} }`), /Guard viewport units/)
   assert.doesNotThrow(() => compile(`@supports (min-height: 100dvh) { @media screen { ${unsafe} } }`))
   assert.doesNotThrow(() => compile('.content { min-height: max(var(--height), 100vh); }'))
+  assert.throws(() => compile(`@supports (--probe: 100dvh) { ${unsafe} }`), /Guard viewport units/)
+  assert.throws(() => compile('.x { height: calc(VAR(--h) + 1e2dvh); }'), /Guard viewport units/)
+  assert.doesNotThrow(() => compile('.x { content: "var(--h) 1dvh"; height: var(--size-100dvh); }'))
 })
 
 test('preserves the compiled fallbacks for properties, transform and :where()', () => {

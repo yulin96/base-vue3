@@ -7,7 +7,8 @@ const COMPAT_TRANSFORM =
   'rotate(var(--tw-compat-rotate, 0deg)) ' +
   'scale3d(var(--tw-compat-scale-x, 1), var(--tw-compat-scale-y, 1), var(--tw-compat-scale-z, 1))'
 const TRANSFORM_AXES = ['x', 'y', 'z']
-const VIEWPORT_UNIT = /\d(?:d|l|s)v(?:h|w|b|i|min|max)\b/gi
+const CSS_LITERALS = /"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\/\*[\s\S]*?\*\//g
+const VIEWPORT_UNIT = /(?<![\w.-])[+-]?\d*\.?\d+(?:e[+-]?\d+)?([dls]v(?:h|w|b|i|min|max))\b/gi
 
 function toScaleNumber(value: string): string {
   const trimmed = value.trim()
@@ -28,16 +29,18 @@ export function legacyCssCompat(): PostcssPlugin {
     postcssPlugin: 'legacy-css-compat',
     Once(root, { AtRule, Declaration, Rule }) {
       root.walkDecls((declaration) => {
-        if (!declaration.value.includes('var(')) return
-        const units = [...declaration.value.matchAll(VIEWPORT_UNIT)].map((match) => match[0].slice(1).toLowerCase())
+        if (!/var\(/i.test(declaration.value)) return
+        const value = declaration.value.replace(CSS_LITERALS, ' ')
+        if (!/\bvar\(/i.test(value)) return
+        const units = [...value.matchAll(VIEWPORT_UNIT)].map((match) => match[1].toLowerCase())
         if (!units.length) return
 
         for (let ancestor = declaration.parent; ancestor && ancestor.type !== 'root'; ancestor = ancestor.parent) {
           if (ancestor.type !== 'atrule' || ancestor.name !== 'supports') continue
-          const query = ancestor.params.toLowerCase()
+          const query = ancestor.params.replace(CSS_LITERALS, ' ').toLowerCase()
           if (
             !/\b(?:not|or)\b/.test(query) &&
-            units.every((unit) => new RegExp(`:\\s*[\\d.]+${unit}\\s*\\)`).test(query))
+            units.every((unit) => new RegExp(`\\(\\s*[a-z][\\w-]*\\s*:\\s*[\\d.]+${unit}\\s*\\)`).test(query))
           ) {
             return
           }

@@ -36,6 +36,7 @@ const clickBack = () => {
     :gap="12"
     :teleport="null"
     btn
+    aria-label="返回"
     class="center"
     @click="clickBack"
   >
@@ -45,6 +46,9 @@ const clickBack = () => {
   <div
     v-else
     btn
+    tap
+    role="button"
+    aria-label="返回"
     class="fixed right-20 bottom-300 center"
     :style="{ width: `${size * (height / 720)}px`, height: `${size * (height / 720)}px` }"
     @click="clickBack"

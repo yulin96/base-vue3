@@ -4,6 +4,14 @@ import pluginOxlint from 'eslint-plugin-oxlint'
 import pluginVue from 'eslint-plugin-vue'
 import { globalIgnores } from 'eslint/config'
 
+const explicitAttributes = ':not(:has(VAttribute[key.name.name="bind"]:not([key.argument.name])))'
+const divTag = 'VStartTag[parent.name="div"]' + explicitAttributes
+const telInput = 'VStartTag[parent.name="input"]:has(VAttribute[key.name="type"][value.value="tel"])'
+const centeredPopup =
+  'VStartTag[parent.name=/^(van-popup|vanpopup)$/]' +
+  explicitAttributes +
+  ':not(:has(VAttribute[key.argument.name="position"], VAttribute[key.name="position"]:not([value.value="center"])))'
+
 const compatibilityRules = [
   { selector: 'ExportAllDeclaration', message: 'Explicitly name each export.' },
   {
@@ -78,6 +86,35 @@ export default defineConfigWithVueTs(
         {
           selector: 'VElement[name=/^(button|form)$/]',
           message: 'Use the project interaction markup for buttons and form containers.',
+        },
+        {
+          selector:
+            divTag +
+            ':has(VAttribute[key.name="btn"]):not(:has(VAttribute:matches([key.name="role"], [key.argument.name="role"])))',
+          message: 'Give the marked button an accessible role.',
+        },
+        {
+          selector:
+            divTag +
+            ':has(VAttribute[key.name="role"][value.value="button"]):not(:has(VAttribute[key.name="btn"]):has(VAttribute[key.name="tap"]))',
+          message: 'Use btn and tap on project buttons.',
+        },
+        {
+          selector:
+            centeredPopup + ':not(:has(VAttribute:matches([key.name="transition"], [key.argument.name="transition"])))',
+          message: 'Set transition="popup" on a centered popup or specify the transition required by the design.',
+        },
+        {
+          selector: telInput + ' VAttribute[key.name.name="model"] VIdentifier[rawName="number"]',
+          message: 'Keep phone numbers and verification codes as strings to preserve leading zeroes.',
+        },
+        {
+          selector:
+            telInput +
+            explicitAttributes +
+            ':has(VAttribute[key.name="autocomplete"][value.value=/^(tel-national|one-time-code)$/])' +
+            ':not(:has(VAttribute:matches([key.name="maxlength"], [key.argument.name="maxlength"])))',
+          message: 'Set maxlength to the length required by the phone or verification code protocol.',
         },
         {
           selector: 'VAttribute[directive=true][key.name.name="on"][key.argument.name="submit"]',
