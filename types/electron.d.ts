@@ -234,9 +234,12 @@ type InteractionStatResult = { saved: boolean; error: string | null }
 
 type SaveImageRequest = { src: string }
 type SaveImageResult = { path: string }
+type SaveFileRequest = { src: string | Uint8Array; name?: string; ext?: string; folder?: string }
+type SaveFileResult = { path: string }
 
 type AppAPI = PrintAPI & {
   saveImage: (request: SaveImageRequest) => Promise<SaveImageResult>
+  saveFile: (request: SaveFileRequest) => Promise<SaveFileResult>
   serial: import('./serial').SerialAPI
   recordInteractionStat: (request: InteractionStatRequest) => Promise<InteractionStatResult>
   config: AppConfig
