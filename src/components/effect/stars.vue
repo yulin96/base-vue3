@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useDocumentVisibility } from '@vueuse/core'
 import { random, randomInt, sample } from 'es-toolkit'
+import gsap from 'gsap'
 import { onActivated, onDeactivated, onMounted, onUnmounted, ref, watch } from 'vue'
 
 interface Props {

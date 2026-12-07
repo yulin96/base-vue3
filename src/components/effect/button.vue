@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { random, randomInt, sample } from 'es-toolkit'
+import gsap from 'gsap'
 import { onMounted, onUnmounted, useTemplateRef, watch } from 'vue'
 
 import { useActive } from '@/hooks/state/useActive'

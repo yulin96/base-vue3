@@ -23,5 +23,3 @@ gsap.defaults({
   ease: 'power1.out',
   overwrite: 'auto',
 })
-
-window.gsap = gsap

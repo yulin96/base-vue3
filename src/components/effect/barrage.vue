@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { randomInt } from 'es-toolkit'
+import gsap from 'gsap'
 import {
   createVNode,
   nextTick,
