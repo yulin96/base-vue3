@@ -6,5 +6,6 @@
 - H5 默认按 `750` 宽设计稿开发。
 - 使用 Vue Router 时，默认用 `@/router` 的 `replaceTo` 跳转、`goBack` 返回。需要新增浏览器历史记录时用 `router.push`。
 - 新增业务接口或修改调用方时，先看 [接口与状态约定](src/api/README.md)。
+- 需要摄像头拍照的项目，预览和成片默认接入美颜。 [摄像头拍照](README.md#摄像头拍照)
 
 - PC 互动项目按现场接入约定执行。 [PC 互动项目](README.md#pc-互动项目)
