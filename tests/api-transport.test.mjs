@@ -9,7 +9,7 @@ const calls = []
 const messages = []
 
 globalThis.apiTransportFixture = {
-  services: { mm: { baseURL: origin }, mqtt: { publishUrl: '/mqtt' } },
+  services: { mm: { baseURL: origin, realtimeChannel: 'demo' } },
   request(method, args) {
     calls.push([method, ...args])
     return Promise.resolve(response)
@@ -45,7 +45,7 @@ registerHooks({
 })
 
 const { apiProjectStats, apiProjectSwitch, apiPublicProjects, apiRecordStat } = await import('../src/api/mm.ts')
-const { apiSendMqtt } = await import('../src/api/mqtt.ts')
+const { apiSendRealtimeMessage } = await import('../src/api/realtime.ts')
 
 test('rejects malformed path input asynchronously before sending a request', async () => {
   await assert.rejects(apiProjectStats('\ud800'), URIError)
@@ -67,19 +67,46 @@ test('preserves where request configuration exceptions reach the caller', async 
   assert.deepEqual(calls, [])
 })
 
-test('keeps independent locks through the post-request delay', async ({ mock }) => {
+test('keeps the project list lock through the post-request delay', async ({ mock }) => {
   mock.timers.enable({ apis: ['setTimeout'] })
-  const [projects, mqtt] = await Promise.all([apiPublicProjects(), apiSendMqtt('channel', {})])
-  assert.deepEqual(projects, [null, response])
-  assert.deepEqual(mqtt, [null, response])
-
-  for (const retry of [apiPublicProjects(), apiSendMqtt('channel', {})]) {
-    const [error, body] = await retry
-    assert.equal(body, null)
-    assert.equal(error.code, -9996)
-  }
+  assert.deepEqual(await apiPublicProjects(), [null, response])
+  const [error, body] = await apiPublicProjects()
+  assert.equal(body, null)
+  assert.equal(error.code, -9996)
   mock.timers.tick(500)
   assert.deepEqual(await apiPublicProjects(), [null, response])
+})
+
+test('sends concurrent realtime messages to the configured channel as plain JSON', async () => {
+  const first = { type: 'video.play', payload: { video: 'opening' } }
+  const second = { type: 'video.stop' }
+  const options = { timeout: 1500 }
+  assert.deepEqual(await Promise.all([apiSendRealtimeMessage(first, options), apiSendRealtimeMessage(second)]), [
+    [null, response],
+    [null, response],
+  ])
+  assert.deepEqual(
+    calls.slice(-2).map((call) => call.slice(0, 4)),
+    [
+      ['POST', origin + '/realtime/channels/demo/messages', first, { timeout: 1500, postEncrypt: false }],
+      ['POST', origin + '/realtime/channels/demo/messages', second, { postEncrypt: false }],
+    ],
+  )
+})
+
+test('returns a configuration error without sending when realtime is disabled', async () => {
+  const service = globalThis.apiTransportFixture.services.mm
+  const channel = service.realtimeChannel
+  const count = calls.length
+  service.realtimeChannel = ''
+  try {
+    const [error, body] = await apiSendRealtimeMessage({ type: 'video.play' })
+    assert.match(error.message, /频道/)
+    assert.equal(body, null)
+    assert.equal(calls.length, count)
+  } finally {
+    service.realtimeChannel = channel
+  }
 })
 
 test('sends concurrent statistics requests as plain JSON and leaves failures silent', async () => {

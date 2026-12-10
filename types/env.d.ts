@@ -8,7 +8,7 @@ declare global {
   interface ImportMetaEnv {
     readonly VITE_APP_API_URL: string
     readonly VITE_APP_MM_API_URL: string
-    readonly VITE_APP_MQTT_API_URL: string
+    readonly VITE_APP_REALTIME_CHANNEL?: string
     readonly VITE_APP_LOCALSTORAGE_NAME: string
     readonly VITE_APP_MAIN_COLOR: string
     readonly VITE_DROP_CONSOLE: string

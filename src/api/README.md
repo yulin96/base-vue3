@@ -12,6 +12,28 @@
 
 浏览器 H5 在事件发生时调用 `apiRecordStat`，按需传入分组 `title` 和字符串备注 `remark`。按参与人数统计时，同一轮同一节点计一次。
 
+## 通用实时消息
+
+大屏、手机或控台跨设备通信时，为项目生成一次随机频道名，例如用 `crypto.randomUUID()`。将同一个值填到两端的 `VITE_APP_REALTIME_CHANNEL`，启动后即可收发。服务地址由 `VITE_APP_MM_API_URL` 配置。
+
+```ts
+import { apiSendRealtimeMessage } from '@/api'
+import { useRealtimeMessages } from '@/hooks/network/useRealtimeMessages'
+
+const { status } = useRealtimeMessages({
+  onMessage: handleMessage,
+})
+
+const [err, res] = await apiSendRealtimeMessage({
+  type: 'video.play',
+  payload: { video: 'opening' },
+})
+```
+
+- 发送后先检查 `res === null`，再检查 `res.code === 200`。成功时可读取 `res.data.subscribers`，`0` 表示当时无人在线接收。留空频道时，发送返回配置错误。
+- `onMessage` 接收 `{ type, payload }`。组件挂载或激活时连接，停用或卸载时关闭。网络中断后浏览器自动重连，并继续接收新消息。
+- `status` 提供 `connecting`、`connected`、`reconnecting`、`closed` 状态。
+
 ## Electron F8 与 F12
 
 Electron 每轮实际开始、首次打印提交成功时用 `recordInteractionStat(event, title?, remark?)` 记录。同一事件只走客户端入口。返回值中的 `saved` 表示本地保存结果，业务流程可以直接继续。

@@ -21,7 +21,7 @@ pnpm dev
 
 ## 配置和发布
 
-[Vite 环境变量](.env) 配置业务接口、统计、MQTT、缓存、分享和上传目录。开发环境差异放在 [.env.development](.env.development)。平台服务配置位于 [src/config/services.ts](src/config/services.ts)。
+[Vite 环境变量](.env) 配置业务接口、MM 服务地址、缓存、分享和上传目录。开发环境差异放在 [.env.development](.env.development)。平台服务配置位于 [src/config/services.ts](src/config/services.ts)。
 
 `VITE_*` 会暴露给客户端。通过进程环境传入 OSS/FTP 账号和密钥。测试上传只切换上传目录，测试后端地址按业务单独配置。OSS 接入域名和交付给用户的资源域名可以不同。
 
@@ -72,4 +72,5 @@ try {
 
 - [界面设计](DESIGN.md)
 - [开关和互动统计](src/api/README.md)
+- [通用实时消息](src/api/README.md#通用实时消息)
 - [折叠屏模拟尺寸与实测来源](折叠屏适配参考.md)

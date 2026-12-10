@@ -11,6 +11,8 @@ export {
   apiRecordStat,
 } from './mm'
 export type { TIpInfo, TProjectStats, TProjectSwitch, TPublicProjects, TStatRecord, TStatRecordInput } from './mm'
+export { apiSendRealtimeMessage } from './realtime'
+export type { RealtimeMessage, RealtimeMessageInput } from './realtime'
 
 const { get: getMenus } = useLockRequest()
 type MenuData = {

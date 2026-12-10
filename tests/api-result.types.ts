@@ -1,15 +1,14 @@
 import * as api from '@/api'
-import { apiSendMqtt } from '@/api/mqtt'
 
 type PublicProjectFailure = Extract<Awaited<ReturnType<typeof api.apiPublicProjects>>, readonly [unknown, null]>[0]
-type MqttFailure = Extract<Awaited<ReturnType<typeof apiSendMqtt>>, readonly [unknown, null]>[0]
+type RealtimeFailure = Extract<Awaited<ReturnType<typeof api.apiSendRealtimeMessage>>, readonly [unknown, null]>[0]
 
-export function checkErrors(projectFailure: PublicProjectFailure, mqttFailure: MqttFailure) {
+export function checkErrors(projectFailure: PublicProjectFailure, realtimeFailure: RealtimeFailure) {
   // @ts-expect-error Request failure can be a plain lock object
   const projectError: Error = projectFailure
-  // @ts-expect-error Request failure can be a plain lock object
-  const mqttError: Error = mqttFailure
-  return [projectError, mqttError]
+  // @ts-expect-error Promise rejection does not have to be an Error
+  const realtimeError: Error = realtimeFailure
+  return [projectError, realtimeError]
 }
 
 export async function checkSuccess() {
