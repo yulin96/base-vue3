@@ -19,4 +19,9 @@ export const services = {
     endpoint: 'https://up.eventnet.cn',
     publicUrl: 'https://up.eventnet.cn',
   },
+  mqtt: {
+    scriptUrl: 'https://cdn.aodianyun.com/dms/rop_client.js',
+    pub: 'pub_357ce949f839716f0487fa733b49d3f8',
+    sub: 'sub_3ffbe7827a221c20387302a165211dc3',
+  },
 }
