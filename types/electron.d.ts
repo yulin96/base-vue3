@@ -36,6 +36,7 @@ type PrintImageFit = 'fill' | 'contain' | 'cover'
 
 type PrintImageItem = {
   src: string
+  canvasScale?: 1 | 2
   xMm: number
   yMm: number
   widthMm: number
@@ -233,7 +234,7 @@ type NetworkCheckResult = {
 type InteractionStatRequest = { title?: string; event: string; remark?: string }
 type InteractionStatResult = { saved: boolean; error: string | null }
 
-type SaveImageRequest = { src: string }
+type SaveImageRequest = { src: string; folder?: string; name?: string }
 type SaveImageResult = { path: string }
 type SaveFileRequest = { src: string | Uint8Array; name?: string; ext?: string; folder?: string }
 type SaveFileResult = { path: string }

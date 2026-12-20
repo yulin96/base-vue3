@@ -33,36 +33,11 @@ pnpm dev
 
 `pnpm check` 执行类型、代码和回归检查。用 `sh .codex/review.sh` 启动只读 Codex 会话。推送、强制清理及上传入口的命令审批见 [项目规则](.codex/rules/project.rules)。
 
-## 摄像头拍照
-
-H5 和 PC 项目需要摄像头拍照时，默认用 [`startBeautyCamera`](src/utils/platform/beautyCamera.ts) 实时美颜预览并拍摄。声网 SDK 在打开相机时按需加载，美颜在本地处理。通过 HTTPS 或 localhost 打开页面，并允许访问摄像头。
-
-给预览准备一个有尺寸的空 `<div>`，点击开启相机时调用下列入口。`capture()` 返回处理后画面的 JPEG `Blob`。
-
-```ts
-import { startBeautyCamera } from '@/utils/platform/beautyCamera'
-
-const controller = new AbortController()
-const camera = await startBeautyCamera(previewElement, { signal: controller.signal })
-
-// 在拍照按钮的点击处理里调用，countdown 是用于显示倒计时的 Vue ref。
-try {
-  const photo = await camera.capture((seconds) => (countdown.value = seconds))
-  // 使用 photo 继续业务流程。
-} finally {
-  countdown.value = 0
-}
-```
-
-传入回调时立即显示 `3`，每秒更新至 `2`、`1`，倒计时结束后从实时美颜预览取帧。直接调用 `camera.capture()` 会立即取帧。拍照期间禁用拍照按钮。
-
-退出拍照页时调用 `controller.abort()`。关闭按钮可用 `await camera.stop()`。两者都会取消进行中的倒计时，拍照请求以 `AbortError` 结束。默认对比度 `1`（正常）、磨皮 `0.6`、提亮 `0.35`、红润 `0.2`、锐化 `0`。传入 `beauty` 可覆盖个别参数，`camera` 可指定摄像头或分辨率。需要镜像预览时翻转预览容器，成片镜像按业务需求处理。
-
 ## PC 互动项目
 
 - 外层视口居中，业务画布使用生成时指定的设计稿宽高。沿用根字号整体等比缩放，视口比例不同时默认完整显示并留白。长列表在画布内局部滚动。
 - 使用 Electron 时复用客户端 F12，只声明当前业务需要现场调整的字段及其类型和默认值。 [配置说明](src/utils/platform/electronConfig.md) · [串口设备](src/utils/platform/electronSerial.md)
-- Electron 拍照项目默认接入 F12 内置的「相机镜像」（`cameraMirror`），用于左右翻转相机预览。拍摄成品是否镜像按业务需求。
+- Electron 拍照直接使用 `getUserMedia` 返回的视频流，美颜跟随客户端 F12「相机设置」。页面按 `cameraMirror` 左右翻转预览，成片是否镜像按业务需求。
 - 多窗口通过 `sendToScreen` 投递消息，需要确认执行结果时由接收方回执。`onScreenMessage` 返回的取消函数在卸载时调用。
 - 单次连续互动优先在 `App.vue` 用业务状态切换视图，可移除未使用的 Vue Router。需要独立 URL、浏览器前进后退或通过链接恢复指定页面时，保留 Vue Router。
 - 默认每轮实际开始时记一次「开始」。有打印时，客户端确认提交成功后记一次「打印」。按需添加备注。 [统计接入](src/api/README.md)
