@@ -51,29 +51,29 @@ body {
     margin-top: calc(var(--base-scale, 1) * 16px);
   }
 
-  .center_toast.van-toast--text .van-toast__text,
-  .center_toast.van-toast--html .van-toast__text {
+  .van-toast.center_toast:not(.van-toast--loading) {
+    flex-direction: row;
+    width: fit-content;
+    min-height: 0;
+  }
+
+  .center_toast:not(.van-toast--loading) .van-toast__text {
+    min-width: 0;
     margin-top: 0;
+  }
+
+  .center_toast .van-toast__icon {
+    flex-shrink: 0;
+    font-size: calc(var(--base-scale, 1) * 52px);
+  }
+
+  .center_toast .van-toast__icon + .van-toast__text {
+    margin-left: calc(var(--base-scale, 1) * 12px);
   }
 
   .center_toast .van-toast__loading {
     flex-shrink: 0;
     padding: calc(var(--base-scale, 1) * 8px);
-  }
-
-  .center_toast.van-toast--html .van-toast__text > img {
-    flex-shrink: 0;
-    height: calc(var(--base-scale, 1) * 52px) !important;
-    margin-right: calc(var(--base-scale, 1) * 12px) !important;
-  }
-
-  .center_toast.van-toast--html .van-toast__text > p {
-    min-width: 0;
-  }
-
-  .van-toast--html .van-toast__text {
-    display: flex;
-    align-items: center;
   }
 
   .center-toast-enter-active,
