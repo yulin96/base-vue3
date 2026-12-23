@@ -13,30 +13,17 @@ export async function hasCamera(): Promise<boolean> {
   }
 }
 
-/**
- * 检查浏览器是否支持 WebP 图片格式
- * @returns {Promise<boolean>} - 如果支持则返回 true，否则返回 false
- */
-export function supportsWebp(): Promise<boolean> {
-  if ('_webpSupport' in window) {
-    return Promise.resolve(window._webpSupport ?? false)
-  }
-
-  return new Promise((resolve) => {
-    const webpTestImage = 'data:image/webp;base64,UklGRhoAAABXRUJQVlA4TA0AAAAvAAAAEAcQERGIiP4HAA=='
-    const img = new Image()
-
-    img.onload = function () {
-      const result = img.width > 0 && img.height > 0
-      window._webpSupport = result
-      resolve(result)
+export function getPosition() {
+  return new Promise<GeolocationCoordinates>((resolve, reject) => {
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          resolve(position.coords)
+        },
+        (error) => reject(error),
+      )
+    } else {
+      reject(new Error('你的浏览器不支持当前地理位置信息获取'))
     }
-
-    img.onerror = function () {
-      window._webpSupport = false
-      resolve(false)
-    }
-
-    img.src = webpTestImage
   })
 }

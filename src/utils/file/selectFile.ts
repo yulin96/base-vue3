@@ -1,8 +1,8 @@
+import Compressor from 'compressorjs'
 import { nanoid } from 'nanoid'
 import { toast } from 'vue-sonner'
 
 import { blobToFile } from '@/utils/convert/file'
-import { compressPhoto } from '@/utils/file/compressImage'
 
 /**
  * 获取用户图片
@@ -10,7 +10,7 @@ import { compressPhoto } from '@/utils/file/compressImage'
  * @returns 返回一个 Promise，该 Promise 在用户选择图片后解析为 File 对象
  */
 export async function getUserImage(option?: Compressor.Options) {
-  const file = await selectUserFile('image/*')
+  const file = await getUserFile('image/*')
   if (!file) return
   try {
     const compressedFile = await compressPhoto(file, option)
@@ -25,14 +25,10 @@ export async function getUserImage(option?: Compressor.Options) {
 }
 
 export function getUserVideo() {
-  return selectUserFile('video/*')
+  return getUserFile('video/*')
 }
 
 export function getUserFile(accept = '*') {
-  return selectUserFile(accept)
-}
-
-function selectUserFile(accept: string) {
   return new Promise<File | void>((resolve) => {
     const input = document.createElement('input')
     let settled = false
@@ -77,17 +73,23 @@ function selectUserFile(accept: string) {
   })
 }
 
-export function getPosition() {
-  return new Promise<GeolocationCoordinates>((resolve, reject) => {
-    if (navigator.geolocation) {
-      navigator.geolocation.getCurrentPosition(
-        (position) => {
-          resolve(position.coords)
+export function compressPhoto(file: File, options?: Compressor.Options) {
+  return new Promise<Blob>((resolve) => {
+    try {
+      new Compressor(file, {
+        quality: 0.6,
+        maxWidth: 2048,
+        maxHeight: 2048,
+        ...options,
+        success(result) {
+          resolve(result as Blob)
         },
-        (error) => reject(error),
-      )
-    } else {
-      reject(new Error('你的浏览器不支持当前地理位置信息获取'))
+        error() {
+          resolve(file)
+        },
+      })
+    } catch {
+      resolve(file)
     }
   })
 }

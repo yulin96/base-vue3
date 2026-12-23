@@ -40,19 +40,3 @@ export async function replaceToWithMenus(name: string, path?: (() => void) | Rou
   }
   return replaceTo(router.hasRoute(url) ? { name: url as keyof RouteNamedMap } : url)
 }
-
-/**
- * 重新加载页面。
- */
-export function reload(): void {
-  window.location.reload()
-}
-
-/**
- * 将电话号码转换为拨号链接并跳转到拨号页面。
- * @param phone - 电话号码
- */
-export function toTel(phone?: string): void {
-  if (!phone) return
-  window.location.href = `tel:${phone}`
-}

@@ -61,6 +61,6 @@ declare global {
     RumSDK?: { default?: ArmsRumClient }
     __rum?: unknown
     _hmt?: { push(command: [name: string, ...args: unknown[]]): unknown }
-    _webpSupport?: boolean
+    VConsole?: new () => unknown
   }
 }

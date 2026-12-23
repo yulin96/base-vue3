@@ -3,8 +3,34 @@ import { test } from 'node:test'
 
 import { urlToBlob } from '../src/utils/convert/file.ts'
 import { convertConfigToVw, toVw } from '../src/utils/convert/style.ts'
+import { createAesCrypto, createIvEncryption, decrypt, encrypt } from '../src/utils/crypto/crypto.ts'
 import { resizeCanvasBuffer } from '../src/utils/dom/canvas.ts'
-import { sampleEffectValue } from '../src/utils/random.ts'
+import { isEmail, isPhone, maskPhone } from '../src/utils/form.ts'
+
+test('keeps form validation and phone masking consistent', () => {
+  assert.equal(isPhone('13800000000'), true)
+  assert.equal(maskPhone('13800000000'), '138****0000')
+  assert.equal(isPhone('1380000000'), false)
+  assert.equal(isEmail('demo@example.com'), true)
+  assert.equal(isEmail('demo@'), false)
+})
+
+test('maintains raw text and JSON decoding for the existing AES formats', () => {
+  const key = '0123456789abcdef'
+  const iv = 'fedcba9876543210'
+  const data = { label: '测试' }
+  const text = JSON.stringify(data)
+  const fixed = createAesCrypto(key, iv)
+  const ciphertext = encrypt(text, key, iv)
+  assert.equal(fixed.encrypt(data), ciphertext)
+  assert.equal(fixed.decrypt(ciphertext), text)
+  assert.deepEqual(decrypt(ciphertext, key, iv), data)
+  const prefixed = createIvEncryption(key)
+  const payload = prefixed.encrypt(data)
+  assert.match(payload, /^[a-f0-9]{32}/)
+  assert.equal(prefixed.decrypt(payload), text)
+  assert.throws(() => createAesCrypto(key, 'short'), RangeError)
+})
 
 test('distinguishes mobile Safari from Chrome, Firefox and Edge user agents', async ({ mock }) => {
   globalThis.window = {}
@@ -32,12 +58,6 @@ test('converts each pixel length in a theme value without losing other units or 
   assert.equal(toVw('var(--size-12px)'), 'var(--size-12px)')
   assert.equal(toVw('15px', 0), '15px')
   assert.deepEqual(convertConfigToVw({ padding: '10px', opacity: 1 }, 500), { padding: '2vw', opacity: 1 })
-})
-
-test('effect options allow single values and equal or reversed interval endpoints', () => {
-  assert.equal(sampleEffectValue(0), 0)
-  assert.equal(sampleEffectValue([12, 12]), 12)
-  assert.equal(sampleEffectValue([6, 5]), 5)
 })
 
 test('high-DPI canvas resizes only once and keeps responsive CSS dimensions', () => {

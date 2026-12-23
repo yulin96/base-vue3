@@ -1,18 +1,17 @@
 import { isIOS } from '@vueuse/core'
-import { closeToast } from 'vant'
+import { showLoadingToast } from 'vant'
+import { toast } from 'vue-sonner'
 
-import { useLock } from '@/hooks/state/useLock'
-import { failToast, loadingToast } from '@/plugins/vant/toast'
 import { toUrl } from '@/utils/navigation'
 import { isWeChat } from '@/utils/platform/ua'
 
-const [status, lock, unLock] = useLock()
+let downloading = false
 
 export async function downloadFile(url: string, filename?: string) {
   if (typeof fetch === 'function' && isWeChat() && isIOS) {
-    if (status.value) return
-    lock()
-    loadingToast('下载中...')
+    if (downloading) return
+    const loading = showLoadingToast('下载中...')
+    downloading = true
 
     try {
       const response = await fetch(url)
@@ -25,15 +24,19 @@ export async function downloadFile(url: string, filename?: string) {
       a.href = tempUrl
       a.download = downloadName
       document.body.appendChild(a)
-      a.click()
-      a.remove()
-      window.setTimeout(() => URL.revokeObjectURL(tempUrl), 1000)
-      closeToast()
+      try {
+        a.click()
+      } finally {
+        a.remove()
+        window.setTimeout(() => URL.revokeObjectURL(tempUrl), 1000)
+      }
     } catch {
-      closeToast()
-      failToast('下载失败')
+      toast.error('下载失败')
     } finally {
-      window.setTimeout(unLock, 500)
+      loading.close()
+      window.setTimeout(() => {
+        downloading = false
+      }, 500)
     }
     return
   }

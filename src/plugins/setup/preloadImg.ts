@@ -1,9 +1,9 @@
 import { onBeforeUnmount, onMounted } from 'vue'
 
-import { useIdleLoading } from '@/hooks/state/useIdleLoading'
+import { useImagePreload } from '@/hooks/state/useImagePreload'
 
 export function setupPreloadImg() {
-  const { start } = useIdleLoading(window.IMG_RESOURCES ?? [])
+  const { start } = useImagePreload(window.IMG_RESOURCES ?? [], { idle: true })
   function preloadImg() {
     if (document.readyState !== 'complete') return
     document.removeEventListener('readystatechange', preloadImg)

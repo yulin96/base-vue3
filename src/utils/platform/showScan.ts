@@ -1,4 +1,5 @@
-import { myDialog } from '@/plugins/vant/dialog'
+import { showDialog } from 'vant'
+
 import { isDingDing } from '@/utils/platform/dingtalk'
 import { isWeChat } from '@/utils/platform/ua'
 
@@ -28,7 +29,7 @@ export async function showScan(): Promise<string> {
       return await browserScanner.browserScan()
     } catch (error) {
       if (error !== browserScanner?.SCAN_CANCELLED) {
-        myDialog({ message: '无法打开相机，请检查相机权限并使用安全网址访问' })
+        showDialog({ message: '无法打开相机，请检查相机权限并使用安全网址访问' })
       }
       throw error
     }

@@ -12,7 +12,6 @@ import { legacyCssCompat } from './build/legacyCssCompat.ts'
 
 const splitDependencies: Record<string, string> = {
   gsap: 'gsap',
-  lottie: 'lottie-web',
   dingtalk: 'dingtalk-jsapi',
   vueuse: '@vueuse/core',
 }

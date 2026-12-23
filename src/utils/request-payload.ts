@@ -1,7 +1,6 @@
 import { AxiosHeaders, toFormData, type InternalAxiosRequestConfig } from 'axios'
 
 import { isPostEncryptEnabled } from '@/config/env'
-import { formDataToObj } from '@/utils/convert/form'
 import { isFormData } from '@/utils/validate'
 
 export type FormDataOrJson = 'FormData' | 'JSON'
@@ -22,7 +21,7 @@ export function normalizePostRequest(config: PostRequestConfig) {
 async function encryptPostRequest(config: PostRequestConfig) {
   const { createApiSignature } = await import('@/utils/request-signature')
   const dataType = config.postDataType ?? 'JSON'
-  const requestData = isFormData(config.data) ? formDataToObj(config.data) : config.data
+  const requestData = isFormData(config.data) ? Object.fromEntries(config.data) : config.data
   const { query, headers } = createApiSignature(
     requestData && typeof requestData === 'object' ? (requestData as RequestData) : {},
     getRequestAction(config),

@@ -3,6 +3,7 @@ import { setupButtonHaptic } from '@/plugins/setup/buttonHaptic'
 import '@/plugins/setup/clickThrottle'
 import '@/plugins/setup/dev'
 import '@/plugins/setup/gsap'
+import '@/plugins/vant'
 import '@/plugins/setup/resetWxFontSize'
 import '@vant/touch-emulator'
 

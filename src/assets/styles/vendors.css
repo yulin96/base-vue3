@@ -96,8 +96,9 @@ body {
 
   /* Popup Center */
   .van-popup--center {
+    /* 仅清除 Popup 默认底色，保留 Toast 和 Dialog 各自的背景。 */
+    --van-popup-background: transparent;
     max-width: 100%;
-    background: unset;
     margin-top: -2vh;
   }
 }
