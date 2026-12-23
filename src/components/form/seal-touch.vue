@@ -7,19 +7,15 @@ const emits = defineEmits<{
   next: [type: 'password' | 'stamp', content: string]
 }>()
 
-const passwordKeyboardIns = ref({
-  show: false,
-  password: '',
-  open() {
-    this.show = true
-  },
-  next() {
-    if (!this.password) return toast.warning('请输入密码')
-    if (this.password.length < maxLength) return toast.warning('请输入完整的密码')
-    emits('next', 'password', this.password)
-    this.show = false
-  },
-})
+const showKeyboard = ref(false)
+const password = ref('')
+
+const submitPassword = () => {
+  if (!password.value) return toast.warning('请输入密码')
+  if (password.value.length < maxLength) return toast.warning('请输入完整的密码')
+  emits('next', 'password', password.value)
+  showKeyboard.value = false
+}
 
 const sealTouches = new Set<{ x: number; y: number }>()
 const touchstart = (e: TouchEvent) => {
@@ -43,15 +39,28 @@ const touchend = (e: TouchEvent) => {
 <template>
   <div class="absolute inset-0 z-20">
     <div class="absolute inset-0 z-10" @touchstart="touchstart" @touchend="touchend" @touchcancel="touchend"></div>
-    <div class="absolute top-0 left-0 z-20 size-120" @click.stop="passwordKeyboardIns.open()"></div>
+    <div class="absolute top-0 left-0 z-20 size-120" @click.stop="showKeyboard = true"></div>
 
     <teleport to="body">
-      <FormKeyboard
-        v-model:password="passwordKeyboardIns.password"
-        v-model="passwordKeyboardIns.show"
-        :max-length="maxLength"
-        @next="passwordKeyboardIns.next()"
-      ></FormKeyboard>
+      <van-popup v-model:show="showKeyboard" position="bottom" class="bg-[#f2f3f5]!" @closed="password = ''">
+        <van-password-input
+          class="mx-12 pt-50 pb-520 [&_li]:rounded-8"
+          :value="password"
+          :length="maxLength"
+          :gutter="6"
+          :focused="true"
+        />
+        <van-number-keyboard
+          v-model="password"
+          :maxlength="maxLength"
+          :show="true"
+          theme="custom"
+          close-button-text="完成"
+          extra-key="."
+          :hide-on-click-outside="false"
+          @close="submitPassword"
+        />
+      </van-popup>
     </teleport>
   </div>
 </template>
