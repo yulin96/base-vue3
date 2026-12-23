@@ -14,7 +14,9 @@
 
 ## 通用实时消息
 
-大屏、手机或控台跨设备通信时，为项目生成一次随机频道名，例如用 `crypto.randomUUID()`。将同一个值填到两端的 `VITE_APP_REALTIME_CHANNEL`，启动后即可收发。服务地址由 `VITE_APP_MM_API_URL` 配置。
+大屏、手机或控台跨设备通信时，在开发机上用 `node -p "crypto.randomUUID()"` 为项目生成一次随机频道名。将同一个值填到两端的 `VITE_APP_REALTIME_CHANNEL`，启动后即可收发。服务地址由 `VITE_APP_MM_API_URL` 配置。
+
+频道名最长 64 位，消息类型最长 48 位。两者都用小写英文字母或数字开头，后续还可包含点、下划线和短横线。
 
 ```ts
 import { apiSendRealtimeMessage } from '@/api'

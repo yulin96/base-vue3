@@ -1,12 +1,10 @@
 import type { ConfigProviderThemeVars } from 'vant'
 
 export function toVw(text: string, screenSize = 750): string {
-  if (!text.endsWith('px')) return text
-
-  const px = parseFloat(text.replace('px', ''))
-  if (isNaN(px)) return text
-
-  return `${((px / screenSize) * 100).toFixed(5).replace(/\.?0+$/, '')}vw`
+  if (!Number.isFinite(screenSize) || screenSize <= 0) return text
+  return text.replace(/(^|[\s,(])([+-]?(?:\d*\.)?\d+)px(?=$|[\s,)])/gi, (_, prefix, value) => {
+    return `${prefix}${Number(((Number(value) / screenSize) * 100).toFixed(5))}vw`
+  })
 }
 
 export function convertConfigToVw(config?: ConfigProviderThemeVars, screenSize = 750): ConfigProviderThemeVars {

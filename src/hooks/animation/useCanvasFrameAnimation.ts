@@ -1,6 +1,8 @@
 import { nanoid } from 'nanoid'
 import { onMounted, onUnmounted, reactive, readonly, useTemplateRef } from 'vue'
 
+import { resizeCanvasBuffer } from '@/utils/dom/canvas'
+
 export interface FrameAnimationOptions {
   /** 图片序列，可以是URL数组或图片对象数组 */
   frames: string[] | HTMLImageElement[]
@@ -348,7 +350,6 @@ export function useCanvasFrameAnimation(options: FrameAnimationOptions) {
       loadedImages.forEach((img, index) => {
         const frameIndex = loadItems[index].index
         results[frameIndex] = img
-        images[frameIndex] = img
       })
 
       if (destroyed || sessionId !== loadingSessionId) return results
@@ -359,6 +360,7 @@ export function useCanvasFrameAnimation(options: FrameAnimationOptions) {
 
       state.isLoaded = true
       images = results
+      if (!images[validCoverFrame]) drawFrame(validCoverFrame)
 
       if (autoplay && !state.isPlaying && !suppressAutoplay && currentPlaybackRequestId === playbackRequestId) {
         play(validStartFrame)
@@ -546,7 +548,6 @@ export function useCanvasFrameAnimation(options: FrameAnimationOptions) {
   }
 
   const goToAndPlay = (frameIndex: number, onComplete?: () => void): Promise<void> => {
-    goToFrame(frameIndex)
     return play(frameIndex, onComplete)
   }
 
@@ -603,11 +604,7 @@ export function useCanvasFrameAnimation(options: FrameAnimationOptions) {
     return playToFrame(endFrame, onComplete)
   }
 
-  const reset = () => {
-    stop()
-    state.completedLoops = 0
-    goToFrame(validCoverFrame)
-  }
+  const reset = stop
 
   // 🔴 优化1：setFps 同步更新缓存的帧间隔
   const setFps = (newFps: number) => {
@@ -620,16 +617,15 @@ export function useCanvasFrameAnimation(options: FrameAnimationOptions) {
   }
 
   /** 重新适配 canvas 分辨率并重绘当前帧（在 resize 或手动调用时使用） */
-  const resizeCanvas = () => {
-    if (!canvas.value) return
-    const w = parseFloat(getComputedStyle(canvas.value).width)
-    const h = parseFloat(getComputedStyle(canvas.value).height)
-    canvas.value.width = w * window.devicePixelRatio
-    canvas.value.height = h * window.devicePixelRatio
-    // canvas 尺寸变了，已缓存的布局参数失效，清空缓存
-    drawParamsCache.clear()
-    drawFrame(state.currentFrame)
+  const syncCanvas = (redraw: boolean) => {
+    if (destroyed || !canvas.value) return
+    const size = resizeCanvasBuffer(canvas.value)
+    if (!size) return
+    if (size.changed) drawParamsCache.clear()
+    if (redraw || size.changed) drawFrame(state.currentFrame)
   }
+  const resizeCanvas = () => syncCanvas(true)
+  const onResize = () => syncCanvas(false)
 
   // 初始化
   const init = async () => {
@@ -680,26 +676,21 @@ export function useCanvasFrameAnimation(options: FrameAnimationOptions) {
   // 生命周期处理
   onMounted(() => {
     if (canvas.value) {
-      const width = getComputedStyle(canvas.value).width
-      const height = getComputedStyle(canvas.value).height
-      canvas.value.width = parseFloat(width) * window.devicePixelRatio
-      canvas.value.height = parseFloat(height) * window.devicePixelRatio
+      resizeCanvasBuffer(canvas.value)
       init().catch(console.error)
 
       // 🟡 优化5：监听容器尺寸变化，自动重设分辨率并重绘
       if (typeof ResizeObserver !== 'undefined') {
-        resizeObserver = new ResizeObserver(() => {
-          resizeCanvas()
-        })
+        resizeObserver = new ResizeObserver(onResize)
         resizeObserver.observe(canvas.value)
       } else {
-        window.addEventListener('resize', resizeCanvas)
+        window.addEventListener('resize', onResize)
       }
     }
   })
 
   onUnmounted(() => {
-    window.removeEventListener('resize', resizeCanvas)
+    window.removeEventListener('resize', onResize)
     resizeObserver?.disconnect()
     resizeObserver = null
     destroy()

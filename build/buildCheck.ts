@@ -37,7 +37,7 @@ export function buildCheck(env: Record<string, string>, mode: string): PluginOpt
     name: 'build-check',
     apply: 'build',
     buildStart() {
-      void handleCheck(env, mode)
+      return handleCheck(env, mode)
     },
   }
 }

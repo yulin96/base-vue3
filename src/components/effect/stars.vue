@@ -4,6 +4,8 @@ import { random, randomInt, sample } from 'es-toolkit'
 import gsap from 'gsap'
 import { onActivated, onDeactivated, onMounted, onUnmounted, ref, watch } from 'vue'
 
+import { sampleEffectValue } from '@/utils/random'
+
 interface Props {
   autoStart?: boolean
   maxStars?: number
@@ -36,7 +38,7 @@ const getInterval = (currentStarCount: number) => {
 
   const min = Math.max(16, Math.min(props.minInterval, props.maxInterval))
   const max = Math.max(min, Math.min(100, props.maxInterval))
-  return Math.round(random(min, max))
+  return min === max ? min : Math.round(random(min, max))
 }
 
 const loopCreate = () => {
@@ -83,7 +85,7 @@ function createStar(starsBox: HTMLDivElement) {
   if (!starsBox.clientWidth || !starsBox.clientHeight) return
   const star = document.createElement('div')
 
-  const size = Math.floor(randomInt(props.minSize, props.maxSize))
+  const size = sampleEffectValue([props.minSize, props.maxSize])
   star.style.width = `${size}px`
   star.style.height = `${size}px`
   star.style.backgroundColor = '#fff'

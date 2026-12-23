@@ -27,7 +27,7 @@ function isSimpleAngleValue(value: string): boolean {
 export function legacyCssCompat(): PostcssPlugin {
   return {
     postcssPlugin: 'legacy-css-compat',
-    Once(root, { AtRule, Declaration, Rule }) {
+    Once(root, { AtRule, Declaration, Rule, list }) {
       root.walkDecls((declaration) => {
         if (!/var\(/i.test(declaration.value)) return
         const value = declaration.value.replace(CSS_LITERALS, ' ')
@@ -113,7 +113,7 @@ export function legacyCssCompat(): PostcssPlugin {
               fallbackRule.append(new Declaration({ prop: `--tw-translate-${axis}`, value: '0' }))
             }
           } else if (translateDecl && !translateDecl.includes('var(--tw-translate-')) {
-            const parts = translateDecl.trim().split(/\s+/)
+            const parts = list.space(translateDecl)
             if (parts[0] && parts[0] !== 'none') {
               fallbackRule.append(new Declaration({ prop: '--tw-translate-x', value: parts[0] }))
               if (parts[1]) fallbackRule.append(new Declaration({ prop: '--tw-translate-y', value: parts[1] }))
@@ -143,7 +143,7 @@ export function legacyCssCompat(): PostcssPlugin {
                 )
               }
             } else {
-              const parts = scaleDecl.trim().split(/\s+/)
+              const parts = list.space(scaleDecl)
               if (parts[0]) {
                 const sx = toScaleNumber(parts[0])
                 const sy = parts[1] ? toScaleNumber(parts[1]) : sx

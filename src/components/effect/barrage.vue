@@ -13,6 +13,7 @@ import {
 } from 'vue'
 
 import { sleep } from '@/utils/common'
+import { sampleEffectValue } from '@/utils/random'
 
 import BarrageCard from './barrage-card.vue'
 import type { TBarrage } from './barrage.types'
@@ -116,7 +117,7 @@ const createCard = async (id: number, gap: number) => {
   const nextCardTimer = gsap.delayedCall(triggerTime, () => {
     if (isCreated) return
     isCreated = true
-    createCard(id, typeof space === 'number' ? space : randomInt(space[0], space[1]))
+    createCard(id, sampleEffectValue(space))
   })
   activeTasks.add(nextCardTimer)
 

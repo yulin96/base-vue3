@@ -4,7 +4,7 @@ export function boldChinese(str: string): string {
 
 export function maskPhone(phone: string): string {
   if (!/^1[3-9]\d{9}$/.test(phone)) {
-    console.warn('非标准手机号格式:', phone)
+    console.warn('非标准手机号格式')
   }
 
   return phone.replace(/(\d{3})(\d+)(\d{4})/, '$1****$3')

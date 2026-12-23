@@ -25,6 +25,7 @@ const togglePlayStatus = () => {
     return console.info('audio is not ready!')
   }
 
+  stopAutoplayListeners()
   if (audioRef.value.paused) {
     audioRef.value.play().catch((err) => {
       console.info('播放失败:', err)
@@ -34,7 +35,7 @@ const togglePlayStatus = () => {
   }
 }
 
-const clickPlay = (ele: MouseEvent) => {
+const clickPlay = (ele: MouseEvent | TouchEvent) => {
   if (!audioRef.value) {
     return console.info('audio is not ready!')
   }
@@ -55,10 +56,7 @@ onMounted(() => {
   weixinJSBridgeListener = () => {
     audioRef.value
       ?.play()
-      .then(() => {
-        cleanupClick()
-        cleanupTouchend()
-      })
+      .then(stopAutoplayListeners)
       .catch((err) => {
         console.info('微信环境下自动播放失败:', err)
       })
@@ -69,7 +67,7 @@ onMounted(() => {
   if (audioRef.value) registerMediaSession(audioRef.value)
 })
 
-onBeforeUnmount(() => {
+function stopAutoplayListeners() {
   // 清理微信 JSBridge 事件监听器
   if (weixinJSBridgeListener) {
     document.removeEventListener('WeixinJSBridgeReady', weixinJSBridgeListener)
@@ -79,6 +77,10 @@ onBeforeUnmount(() => {
   // 确保清理 click 和 touchend 事件监听器
   cleanupClick()
   cleanupTouchend()
+}
+
+onBeforeUnmount(() => {
+  stopAutoplayListeners()
 
   // 清理 MediaSession
   unregisterMediaSession()
@@ -91,7 +93,7 @@ onBeforeUnmount(() => {
 })
 
 function registerMediaSession(dom: HTMLAudioElement) {
-  if ('mediaSession' in navigator) {
+  if (navigator.mediaSession && typeof MediaMetadata !== 'undefined') {
     navigator.mediaSession.metadata = new MediaMetadata({
       title: import.meta.env.VITE_APP_SHARE_TITLE || import.meta.env.VITE_APP_TITLE,
       artist: import.meta.env.VITE_APP_SHARE_DESC,
@@ -112,7 +114,7 @@ function registerMediaSession(dom: HTMLAudioElement) {
 }
 
 function unregisterMediaSession() {
-  if ('mediaSession' in navigator) {
+  if (navigator.mediaSession && typeof MediaMetadata !== 'undefined') {
     navigator.mediaSession.metadata = null
     navigator.mediaSession.setActionHandler('play', null)
     navigator.mediaSession.setActionHandler('pause', null)

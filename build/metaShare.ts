@@ -38,7 +38,7 @@ const injectMetaShareTags = (html: string, tags: string[]): string => {
   if (tags.length === 0) return html
 
   const lineBreak = html.includes('\r\n') ? '\r\n' : '\n'
-  const headMatch = /<head\b[^>]*>/i.exec(html)
+  const headMatch = /<head\b[^>]*>(?:\s*<meta\s+charset\s*=[^>]*>)?/i.exec(html)
   if (!headMatch) return html
 
   const metaHtml = tags.map((tag) => `    ${tag}`).join(lineBreak)

@@ -239,33 +239,31 @@ export function wechatPreviewImage(current: string, urls: string[], onFail?: () 
   })()
 }
 
-export function wechatHideAllNonBaseMenuItem() {
-  void (async () => {
+async function runWechatAction(action: (wx: WechatSdk) => void) {
+  try {
     await ensureWechatSdkReady()
-    const wx = await loadWechatSdk()
-    wx.hideAllNonBaseMenuItem()
-  })()
+    action(await loadWechatSdk())
+  } catch {
+    console.warn('微信 SDK 操作失败')
+  }
+}
+
+export function wechatHideAllNonBaseMenuItem() {
+  void runWechatAction((wx) => wx.hideAllNonBaseMenuItem())
 }
 
 export function closeWindow() {
-  isWeChat()
-    ? void (async () => {
-        await ensureWechatSdkReady()
-        const wx = await loadWechatSdk()
-        wx.closeWindow()
-      })()
-    : window.close()
+  if (isWeChat()) void runWechatAction((wx) => wx.closeWindow())
+  else window.close()
 }
 
 export function wechatDisableTimeline() {
   if (isWeChat()) {
-    void (async () => {
-      await ensureWechatSdkReady()
-      const wx = await loadWechatSdk()
+    void runWechatAction((wx) => {
       wx.hideMenuItems({
         menuList: ['menuItem:share:QZone', 'menuItem:share:timeline'],
       })
-    })()
+    })
   } else {
     console.error('disableTimeline: not in wechat')
   }

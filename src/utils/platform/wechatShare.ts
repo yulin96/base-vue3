@@ -8,9 +8,12 @@ export async function registerWechatShare() {
   const link = import.meta.env.VITE_APP_SHARE_LINK
   const imgUrl = import.meta.env.VITE_APP_SHARE_IMGURL
 
-  const { wechatShare } = await import('@/utils/platform/wechat')
-
-  return wechatShare({ title, desc, link: getShareLinkWithTimestamp(link), imgUrl })
+  try {
+    const { wechatShare } = await import('@/utils/platform/wechat')
+    return await wechatShare({ title, desc, link: getShareLinkWithTimestamp(link), imgUrl })
+  } catch {
+    return false
+  }
 }
 
 function getShareLinkWithTimestamp(link?: string): string {

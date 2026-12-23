@@ -19,7 +19,9 @@ export function realtimeUrl(endpoint: 'messages' | 'events') {
   const channel = services.mm.realtimeChannel
   if (!channel) return undefined
   const base = services.mm.baseURL.replace(/\/+$/, '')
-  return `${base}/realtime/channels/${encodeURIComponent(channel)}/${endpoint}`
+  const url = `${base}/realtime/channels/${encodeURIComponent(channel)}/${endpoint}`
+  // 相对路径也与 EventSource 使用同一地址，避免被 Axios 再拼上业务 API 前缀。
+  return new URL(url, location.href).href
 }
 
 const { post: postRealtimeMessage } = useLockRequest(true, 0, { silent: true })

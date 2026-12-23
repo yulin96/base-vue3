@@ -183,6 +183,7 @@ export default defineConfig(async ({ command, mode }) => {
     plugins: [
       ...preBuildPlugins,
       VueRouter({
+        caseSensitive: false,
         dts: './types/route-map.d.ts',
         importMode: isBuild ? 'sync' : 'async',
       }),

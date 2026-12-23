@@ -11,6 +11,14 @@ function compile(css) {
   return postcss([legacyCssCompat()]).process(css, { from: 'fixture.css' }).css
 }
 
+test('keeps CSS functions intact when splitting transform axes', () => {
+  const css = compile('.x { translate: calc(50% - 4px) var(--y, 0px); scale: var(--s, 1) 50%; }')
+  assert.ok(css.includes('--tw-translate-x: calc(50% - 4px)'))
+  assert.ok(css.includes('--tw-translate-y: var(--y, 0px)'))
+  assert.ok(css.includes('--tw-compat-scale-x: var(--s, 1)'))
+  assert.ok(css.includes('--tw-compat-scale-y: 0.5'))
+})
+
 test('requires the matching positive feature query for viewport units mixed with var()', () => {
   const unsafe = '.content { min-height: max(var(--height, 100vh), 100dvh); }'
   assert.throws(() => compile(unsafe), /Guard viewport units/)

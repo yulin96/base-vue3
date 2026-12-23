@@ -5,8 +5,10 @@ import router from '@/router'
 
 const HISTORY_KEY = `${appStorageName}ROUTER_HISTORY_STACK`.toUpperCase()
 const MAX_HISTORY = 50
+let memoryStack: string[] | undefined
 
 const getHistoryStack = (): string[] => {
+  if (memoryStack) return [...memoryStack]
   try {
     const value: unknown = JSON.parse(sessionStorage.getItem(HISTORY_KEY) || '[]')
     return Array.isArray(value) && value.every((entry) => typeof entry === 'string') ? value : []
@@ -16,7 +18,13 @@ const getHistoryStack = (): string[] => {
 }
 
 const setHistoryStack = (stack: string[]) => {
-  sessionStorage.setItem(HISTORY_KEY, JSON.stringify(stack))
+  try {
+    sessionStorage.setItem(HISTORY_KEY, JSON.stringify(stack))
+    memoryStack = undefined
+  } catch {
+    // 导航已经成功。隐私模式或存储已满时，在当前页面内保留返回记录。
+    memoryStack = stack
+  }
 }
 
 export const replaceTo = async (path: RouteLocationRaw, replaceCurrent = false) => {

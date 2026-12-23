@@ -2,6 +2,8 @@
 import { useEventListener } from '@vueuse/core'
 import { onMounted, useTemplateRef } from 'vue'
 
+import { resizeCanvasBuffer } from '@/utils/dom/canvas'
+
 const {
   percentage = 60,
   strokeSize = 16,
@@ -14,12 +16,12 @@ const {
 
 const emits = defineEmits<{ success: [] }>()
 
-const DPR = window.devicePixelRatio || 1
-
 const lotteryCanvas = useTemplateRef('lotteryCanvas')
 
 let ctx: CanvasRenderingContext2D | null = null
 let completed = false
+let cssWidth = 0
+let cssHeight = 0
 useEventListener(lotteryCanvas, 'touchstart', (e) => {
   e.stopPropagation()
   e.preventDefault()
@@ -33,10 +35,12 @@ useEventListener(lotteryCanvas, 'touchmove', (e) => {
 
   const rect = lotteryCanvas.value.getBoundingClientRect()
   const touch = e.touches[0]
-  if (!touch) return
+  if (!touch || !rect.width || !rect.height) return
+  const x = ((touch.clientX - rect.left) * cssWidth) / rect.width
+  const y = ((touch.clientY - rect.top) * cssHeight) / rect.height
   ctx.globalCompositeOperation = 'destination-out'
   ctx.beginPath()
-  ctx.arc(touch.clientX - rect.left, touch.clientY - rect.top, strokeSize, 0, Math.PI * 2, false)
+  ctx.arc(x, y, strokeSize, 0, Math.PI * 2, false)
   ctx.fill()
 })
 
@@ -55,19 +59,13 @@ useEventListener(lotteryCanvas, 'touchend', (e) => {
 function initLottery() {
   if (!lotteryCanvas.value) return
 
-  ctx = lotteryCanvas.value.getContext('2d', { willReadFrequently: true })!
-  if (!ctx) return
-
-  // CSS 像素尺寸（用于所有绘图坐标，因为已 ctx.scale(DPR)）
-  const cssWidth = +getComputedStyle(lotteryCanvas.value).width.replace('px', '')
-  const cssHeight = +getComputedStyle(lotteryCanvas.value).height.replace('px', '')
-
-  // 物理像素尺寸（仅用于 canvas buffer 分辨率）
-  lotteryCanvas.value.width = cssWidth * DPR
-  lotteryCanvas.value.height = cssHeight * DPR
-  ctx.scale(DPR, DPR)
-
-  clearCanvas(lotteryCanvas.value, ctx)
+  const size = resizeCanvasBuffer(lotteryCanvas.value)
+  ctx = size ? lotteryCanvas.value.getContext('2d', { willReadFrequently: true }) : null
+  if (!size || !ctx) return
+  cssWidth = size.width
+  cssHeight = size.height
+  ctx.setTransform(lotteryCanvas.value.width / cssWidth, 0, 0, lotteryCanvas.value.height / cssHeight, 0, 0)
+  ctx.clearRect(0, 0, cssWidth, cssHeight)
 
   ctx.globalCompositeOperation = 'source-over'
   ctx.fillStyle = '#757575'
@@ -79,10 +77,6 @@ function initLottery() {
   ctx.textBaseline = 'middle'
   ctx.letterSpacing = '2px'
   ctx.fillText(text, cssWidth / 2, cssHeight / 2)
-}
-
-function clearCanvas(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D) {
-  ctx.clearRect(0, 0, canvas.width, canvas.height)
 }
 
 function checkScratchCompletion(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D) {

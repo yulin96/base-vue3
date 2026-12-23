@@ -17,10 +17,6 @@
   user-select: none;
 }
 
-number-flow-vue {
-  --number-flow-mask-width: 0px;
-}
-
 html,
 body {
   /* width: 750px;
@@ -72,12 +68,29 @@ canvas {
   display: block;
 }
 
+/* PC 生成器提供设计宽高和根字号。移动端由 rem.m.css 覆盖画布尺寸。 */
 #app {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: calc(var(--page-width) * 0.25rem);
+  height: calc(var(--page-height) * 0.25rem);
+  contain: paint;
+  overflow: hidden;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   word-break: break-all;
   white-space: pre-line;
   line-height: 1;
+}
+
+.scroll-box {
+  height: 100%;
+}
+
+.content {
+  position: relative;
+  min-height: 100%;
 }
 
 input,

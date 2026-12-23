@@ -16,11 +16,15 @@ export async function urlToBlob(url: string): Promise<Blob> {
         return
       }
 
-      context.drawImage(image, 0, 0)
-      canvas.toBlob((blob) => {
-        if (blob) resolve(blob)
-        else reject(new Error('无法生成Blob对象'))
-      }, 'image/png')
+      try {
+        context.drawImage(image, 0, 0)
+        canvas.toBlob((blob) => {
+          if (blob) resolve(blob)
+          else reject(new Error('无法生成Blob对象'))
+        }, 'image/png')
+      } catch (error) {
+        reject(error)
+      }
     }
 
     image.onerror = () => reject(new Error(`图像加载失败: ${url}`))

@@ -16,7 +16,7 @@ const shareImage = import.meta.env.VITE_APP_SHARE_IMGURL
 </script>
 
 <template>
-  <img v-if="shareImage" class="hidden size-0 opacity-0" :src="shareImage" />
+  <img v-if="shareImage" class="hidden size-0 opacity-0" :src="shareImage" alt="" />
 
   <Toaster rich-colors :duration="3000" position="top-center" :visible-toasts="2"></Toaster>
 

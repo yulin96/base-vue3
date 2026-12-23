@@ -143,7 +143,7 @@ export const useClient = <T = unknown>(
 
   // 清理定时器
   const clearRetryTimer = () => {
-    if (retryTimer) {
+    if (retryTimer !== undefined) {
       clearTimeout(retryTimer)
       retryTimer = undefined
     }
@@ -174,6 +174,10 @@ export const useClient = <T = unknown>(
   // 延迟重连
   const scheduleRetry = () => {
     if (destroyed) return
+    if (retryTimer !== undefined) {
+      connectionStatus.value = 'reconnecting'
+      return
+    }
 
     if (retryCount.value >= maxRetries) {
       console.error(`连接失败，已达到最大重试次数: ${maxRetries}`)
@@ -181,11 +185,11 @@ export const useClient = <T = unknown>(
       return
     }
 
-    clearRetryTimer()
     connectionStatus.value = 'reconnecting'
     retryCount.value++
 
     retryTimer = window.setTimeout(() => {
+      retryTimer = undefined
       connect()
     }, retryDelay)
   }

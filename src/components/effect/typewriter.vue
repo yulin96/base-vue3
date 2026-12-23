@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { randomInt } from 'es-toolkit'
 import { nextTick, onMounted, onUnmounted, ref, useTemplateRef, watch } from 'vue'
 
 import { sleep } from '@/utils/common'
+import { sampleEffectValue } from '@/utils/random'
 
 const props = withDefaults(
   defineProps<{
@@ -23,7 +23,7 @@ let disposed = false
 let mounted = false
 let writingSessionId = 0
 
-const characterDelay = () => (Array.isArray(props.speed) ? randomInt(...props.speed) : props.speed)
+const characterDelay = () => sampleEffectValue(props.speed)
 
 const restart = async () => {
   const sessionId = ++writingSessionId

@@ -27,10 +27,35 @@ type ApiEvaluationResponse = HttpResponseLike & {
   url?: string
   responseText?: string
   headers?: { get(name: string): string | null }
-  clone?: () => { text: () => Promise<string> }
+  clone?: () => { body?: ReadableStream<Uint8Array> | null; text: () => Promise<string> }
 }
 
 const truncateText = (value: string, maxLength = 2000) => value.slice(0, maxLength)
+
+async function readResponsePreview(response: ApiEvaluationResponse) {
+  const type = response.headers?.get('content-type')
+  if (type && (/^text\/event-stream/i.test(type) || !/^(?:text\/|[^;]*(?:json|xml))/i.test(type))) return ''
+
+  const copy = response.clone?.()
+  if (!copy) return ''
+  const reader = copy.body?.getReader?.()
+  if (!reader) return truncateText(await copy.text())
+
+  // 上报只保留前 2000 个字符。不要等待整个下载完成或取消业务侧的流。
+  const decoder = new TextDecoder()
+  let preview = ''
+  try {
+    while (preview.length < 2000) {
+      const { done, value } = await reader.read()
+      if (done) return preview + decoder.decode()
+      preview += decoder.decode(value.subarray(0, 8000), { stream: true })
+    }
+    return truncateText(preview)
+  } finally {
+    void reader.cancel().catch(() => {})
+  }
+}
+
 const getErrorLikeValue = (error: unknown, key: 'name' | 'code' | 'message') => {
   if (!error || typeof error !== 'object') return ''
 
@@ -365,7 +390,8 @@ export function registerARMS() {
             return entries.reduce<Record<string, string | string[]>>((result, [key, value]) => {
               const currentValue = result[key]
               if (currentValue === undefined) result[key] = value
-              else result[key] = Array.isArray(currentValue) ? [...currentValue, value] : [currentValue, value]
+              else if (Array.isArray(currentValue)) currentValue.push(value)
+              else result[key] = [currentValue, value]
               return result
             }, Object.create(null))
           }
@@ -393,22 +419,19 @@ export function registerARMS() {
               requestData = body == null ? '' : String(body)
             }
 
-            requestData = normalizeJsonText(requestData)
+            if (typeof body === 'string') requestData = normalizeJsonText(truncateText(requestData))
 
             if (!capturePayload) {
               responseText = ''
             } else if (typeof response === 'string') {
               responseText = response
             } else if (responseObject?.clone) {
-              const contentType = responseObject.headers?.get('content-type')
-              if (!contentType || /^(?:text\/|[^;]*(?:json|xml))/i.test(contentType)) {
-                responseText = await responseObject.clone().text()
-              }
+              responseText = await readResponsePreview(responseObject)
             } else if (typeof responseObject?.responseText === 'string') {
               responseText = responseObject.responseText
             }
 
-            responseText = normalizeJsonText(responseText)
+            responseText = normalizeJsonText(truncateText(responseText))
           } catch {
             requestData = '解析出错'
           }

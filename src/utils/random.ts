@@ -1,3 +1,12 @@
+import { randomInt } from 'es-toolkit'
+
+/** 特效参数接受固定值或左闭右开的整数区间，端点相同时使用固定值。 */
+export function sampleEffectValue(value: number | [number, number]) {
+  if (typeof value === 'number') return value
+  const [a, b] = value
+  return a === b ? a : randomInt(Math.min(a, b), Math.max(a, b))
+}
+
 /**
  * 获取 crypto 对象，支持 SSR 安全
  */

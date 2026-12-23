@@ -8,6 +8,7 @@ export default class LineCanvas {
   private canvas: HTMLCanvasElement
   private cxt!: CanvasRenderingContext2D
   private signing = false
+  private touchId: number | null = null
 
   constructor(props: { el: HTMLElement; lineWidth?: number; color?: string; background?: string }) {
     const { el, lineWidth = 10, color = '#222', background = '#fff' } = props
@@ -32,6 +33,7 @@ export default class LineCanvas {
     this.canvas.addEventListener('touchstart', this.touchstart, { passive: false })
     this.canvas.addEventListener('touchmove', this.touchmove, { passive: false })
     this.canvas.addEventListener('touchend', this.touchend, false)
+    this.canvas.addEventListener('touchcancel', this.touchend, false)
   }
 
   // 初始化绘画的线条
@@ -51,16 +53,18 @@ export default class LineCanvas {
   private getCanvasPoint(touch: Touch) {
     const rect = this.canvas.getBoundingClientRect()
     return {
-      x: touch.clientX - rect.left,
-      y: touch.clientY - rect.top,
+      x: (touch.clientX - rect.left) * (this.canvas.width / rect.width),
+      y: (touch.clientY - rect.top) * (this.canvas.height / rect.height),
     }
   }
 
   // 绘制开始
   private touchstart = (e: TouchEvent) => {
     e.preventDefault()
+    if (this.touchId !== null) return
     const touch = e.changedTouches[0]
     if (touch) {
+      this.touchId = touch.identifier
       const { x, y } = this.getCanvasPoint(touch)
       this.cxt.beginPath()
       this.cxt.moveTo(x, y)
@@ -70,22 +74,25 @@ export default class LineCanvas {
   // 绘制中
   private touchmove = (e: TouchEvent) => {
     e.preventDefault()
-    const touch = e.changedTouches[0]
+    const touch = Array.from(e.changedTouches).find((item) => item.identifier === this.touchId)
     if (touch) {
       const { x, y } = this.getCanvasPoint(touch)
       this.signing = true
       this.cxt.lineTo(x, y)
       this.cxt.stroke()
+      this.cxt.beginPath()
+      this.cxt.moveTo(x, y)
     }
   }
 
   // 绘制结束
-  private touchend = () => {
-    this.cxt.closePath()
+  private touchend = (e: TouchEvent) => {
+    if (!Array.from(e.touches).some((item) => item.identifier === this.touchId)) this.touchId = null
   }
 
   // 清除
   public clear = () => {
+    this.touchId = null
     this.signing = false
     this.ctxInit()
   }
@@ -95,6 +102,7 @@ export default class LineCanvas {
     this.canvas.removeEventListener('touchstart', this.touchstart, false)
     this.canvas.removeEventListener('touchmove', this.touchmove, false)
     this.canvas.removeEventListener('touchend', this.touchend, false)
+    this.canvas.removeEventListener('touchcancel', this.touchend, false)
     this.canvas.remove()
   }
 

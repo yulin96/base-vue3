@@ -111,7 +111,7 @@ function updateLoadingToast(toastId: string | number | undefined, percent: numbe
     id: toastId,
     style: {
       '--process-toast': `${Math.min(percent, 100)}%`,
-      '--process-bg-process': isError ? 'var(--error-bg-process, #fff0f0ff)' : 'var(--process-bg-process, #ecfdf3ff)',
+      ...(isError ? { '--process-bg-process': 'var(--error-bg-process, #fff0f0ff)' } : {}),
     },
   })
 }

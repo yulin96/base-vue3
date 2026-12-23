@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { random, randomInt, sample } from 'es-toolkit'
+import { random, sample } from 'es-toolkit'
 import gsap from 'gsap'
 import { onMounted, onUnmounted, useTemplateRef, watch } from 'vue'
 
 import { useActive } from '@/hooks/state/useActive'
+import { sampleEffectValue } from '@/utils/random'
 
 interface Props {
   count?: number
@@ -45,10 +46,9 @@ const createBubble = () => {
   if (!container || containerWidth <= 0 || containerHeight <= 0) return false
 
   const bubble = document.createElement('i')
-  const size = Array.isArray(props.bubbleSize) ? randomInt(...props.bubbleSize) : props.bubbleSize
+  const size = sampleEffectValue(props.bubbleSize)
   const maxPosition = Math.max(0, containerWidth - size)
-  const horizontalPadding = Math.min(12, maxPosition / 2)
-  const position = random(horizontalPadding, maxPosition - horizontalPadding)
+  const position = maxPosition <= 24 ? maxPosition / 2 : random(12, maxPosition - 12)
   const duration = random(1.6, 2.6)
 
   Object.assign(bubble.style, {

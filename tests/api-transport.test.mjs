@@ -4,6 +4,7 @@ import { registerHooks } from 'node:module'
 import { test } from 'node:test'
 
 const origin = 'https://fixture.invalid'
+globalThis.location = new URL('https://page.invalid/demo/#/index')
 const response = { code: 200, data: {} }
 const calls = []
 const messages = []
@@ -45,7 +46,20 @@ registerHooks({
 })
 
 const { apiProjectStats, apiProjectSwitch, apiPublicProjects, apiRecordStat } = await import('../src/api/mm.ts')
-const { apiSendRealtimeMessage } = await import('../src/api/realtime.ts')
+const { apiSendRealtimeMessage, realtimeUrl } = await import('../src/api/realtime.ts')
+
+test('resolves both realtime endpoints against the page for a relative MM prefix', async () => {
+  const service = globalThis.apiTransportFixture.services.mm
+  service.baseURL = '/mm/'
+  try {
+    await apiSendRealtimeMessage({ type: 'video.stop' })
+    const channel = 'https://page.invalid/mm/realtime/channels/demo/'
+    assert.equal(calls.pop()[1], channel + 'messages')
+    assert.equal(realtimeUrl('events'), channel + 'events')
+  } finally {
+    service.baseURL = origin
+  }
+})
 
 test('rejects malformed path input asynchronously before sending a request', async () => {
   await assert.rejects(apiProjectStats('\ud800'), URIError)

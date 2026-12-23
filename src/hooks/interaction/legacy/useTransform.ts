@@ -201,13 +201,14 @@ export function useTransform(options: TransformOptions) {
       if (!touch1 || !touch2) return
 
       isDragging.value = false
-      isScaling.value = true
       startDistance = getDistance(touch1, touch2)
+      isScaling.value = startDistance > 0
+      if (!isScaling.value || !containerElement) return
       startScale = scaleMark
 
-      // 计算双指中心点在视口中的位置
-      const pinchX = (touch1.clientX + touch2.clientX) / 2
-      const pinchY = (touch1.clientY + touch2.clientY) / 2
+      const rect = containerElement.getBoundingClientRect()
+      const pinchX = (touch1.clientX + touch2.clientX) / 2 - rect.left
+      const pinchY = (touch1.clientY + touch2.clientY) / 2 - rect.top
 
       // 计算双指中心点在元素自身坐标系（未缩放）下的位置
       pinchStartCompositionX = (pinchX - positionMark.x) / scaleMark
@@ -258,9 +259,10 @@ export function useTransform(options: TransformOptions) {
       let newScale = startScale * (currentDistance / startDistance)
       newScale = Math.min(Math.max(newScale, minScale), maxScale) // 使用配置的最小最大缩放值
 
-      // 当前双指中心点在视口中的位置
-      const currentPinchX = (touch1.clientX + touch2.clientX) / 2
-      const currentPinchY = (touch1.clientY + touch2.clientY) / 2
+      if (!containerElement) return
+      const rect = containerElement.getBoundingClientRect()
+      const currentPinchX = (touch1.clientX + touch2.clientX) / 2 - rect.left
+      const currentPinchY = (touch1.clientY + touch2.clientY) / 2 - rect.top
 
       // 我们希望 pinchStartCompositionX 这个点在缩放后的新视口位置仍然是 currentPinchX
       const newX = currentPinchX - pinchStartCompositionX * newScale
@@ -331,16 +333,11 @@ export function useTransform(options: TransformOptions) {
   const getBoundedPosition = (x: number, y: number) => {
     if (!containerElement || !moveElement.value) return { x, y }
 
-    const boxRect = containerElement.getBoundingClientRect()
-    const itemRect = moveElement.value.getBoundingClientRect()
-
-    // 计算边界
-    const scaledWidth = itemRect.width
-    const scaledHeight = itemRect.height
-
-    // 盒子的尺寸
-    const boxWidth = boxRect.width
-    const boxHeight = boxRect.height
+    // DOM 仍是上一帧的 transform，使用本次缩放比例计算边界。
+    const scaledWidth = moveElement.value.offsetWidth * scaleMark
+    const scaledHeight = moveElement.value.offsetHeight * scaleMark
+    const boxWidth = containerElement.clientWidth
+    const boxHeight = containerElement.clientHeight
 
     // 限制x坐标，确保item不会超出box
     const minX = boxWidth - scaledWidth

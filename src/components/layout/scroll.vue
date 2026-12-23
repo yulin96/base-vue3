@@ -53,7 +53,7 @@ const emit = defineEmits<{
 const scrollRef = useTemplateRef<HTMLElement>('scrollRef')
 const contentRef = useTemplateRef<HTMLElement>('contentRef')
 
-const { y: scrollTop, arrivedState, isScrolling } = useScroll(scrollRef)
+const { y: scrollTop, arrivedState, isScrolling, measure } = useScroll(scrollRef)
 
 // 动态创建节流的事件触发器
 let triggerEmit = (state: ScrollState) => {
@@ -94,6 +94,7 @@ const updateState = () => {
   if (scrollRef.value) {
     containerHeight.value = scrollRef.value.clientHeight
     scrollHeight.value = scrollRef.value.scrollHeight
+    measure()
   }
 }
 
@@ -116,6 +117,7 @@ const handleTouchMove = (e: TouchEvent) => {
   const el = scrollRef.value
   const currentY = e.touches[0].clientY
   const dy = currentY - startY
+  startY = currentY
   const scrollTopVal = el.scrollTop
   const scrollHeightVal = el.scrollHeight
   const clientHeightVal = el.clientHeight
@@ -170,7 +172,7 @@ const thumbTop = computed(() => {
   if (maxScrollTop <= 0) return 0
 
   // 当前滚动占比 * 总滑块可移动距离
-  return (scrollTop.value / maxScrollTop) * maxThumbTop
+  return Math.max(0, Math.min(1, scrollTop.value / maxScrollTop)) * maxThumbTop
 })
 
 // 外层容器样式：如果不悬浮，则腾出右侧空间

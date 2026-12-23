@@ -26,8 +26,7 @@ export function useRealtimeMessages(options: RealtimeOptions = {}) {
   function connect() {
     const endpoint = realtimeUrl('events')
     if (source || !endpoint) return
-    const url = new URL(endpoint, location.href)
-    const stream = new EventSource(url)
+    const stream = new EventSource(endpoint)
     source = stream
     status.value = 'connecting'
 

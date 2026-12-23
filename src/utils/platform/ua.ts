@@ -3,19 +3,21 @@ export function isWeChat() {
 }
 
 export function isChrome() {
-  return /Chrome/i.test(navigator.userAgent) && !/Edg/i.test(navigator.userAgent)
+  return (
+    /(?:Chrome|CriOS)\//i.test(navigator.userAgent) && !isEdge() && !/OPR\/|SamsungBrowser\//i.test(navigator.userAgent)
+  )
 }
 
 export function isFirefox() {
-  return /Firefox/i.test(navigator.userAgent)
+  return /(?:Firefox|FxiOS)\//i.test(navigator.userAgent)
 }
 
 export function isMobileSafari() {
-  return /Mobile.*Safari/i.test(navigator.userAgent)
+  return isIOS() && /Version\/.*Mobile\/.*Safari\//i.test(navigator.userAgent)
 }
 
 export function isEdge() {
-  return /Edg/i.test(navigator.userAgent)
+  return /Edg(?:e|A|iOS)?\//i.test(navigator.userAgent)
 }
 
 export function isIE() {

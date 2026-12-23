@@ -339,13 +339,16 @@ watch(
   },
 )
 
+watch([effectiveMinScale, () => props.maxScale, () => props.allowOverflow], () => setScale(userScale.value))
+
 watch(
-  () => [containerSize.width, containerSize.height, imageSize.width, imageSize.height, props.mode],
-  () => {
-    updateBaseScale()
-    clampTranslate()
+  () => props.draggable,
+  (enabled) => {
+    if (enabled) return
+    onMouseUp()
+    hasMoved.value = false
+    pinchStart.distance = 0
   },
-  { immediate: true },
 )
 </script>
 

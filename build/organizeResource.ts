@@ -146,7 +146,7 @@ const injectScriptToHtml = (htmlPath: string, script: string): boolean => {
     const html = readFileSync(htmlPath, 'utf-8')
     const lineBreak = html.includes('\r\n') ? '\r\n' : '\n'
     const htmlWithoutScript = html.replace(RESOURCE_SCRIPT_PATTERN, '')
-    const headOpenMatch = /<head\b[^>]*>/i.exec(htmlWithoutScript)
+    const headOpenMatch = /<head\b[^>]*>(?:\s*<meta\s+charset\s*=[^>]*>)?/i.exec(htmlWithoutScript)
     const headCloseMatch = /^([ \t]*)<\/head>/im.exec(htmlWithoutScript)
     const headIndent = headCloseMatch?.[1] ?? ''
     const scriptIndent = `${headIndent}  `

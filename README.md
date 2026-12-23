@@ -17,7 +17,7 @@ pnpm dev
 
 ## 脚手架同步维护
 
-[生成器](https://github.com/yulin96/create-base-vue) 设置项目名、环境变量和移动端/PC 适配。生成时按端别选择根指令、设计规范、PC 互动及 Electron 统计章节。修改这些章节、模板路径或适配配置后，用脚手架的 `pnpm test` 对本地模板提交验证两种产物。
+[生成器](https://github.com/yulin96/create-base-vue) 设置包名和移动端/PC 适配，保留模板的 `.env`。生成时按端别选择根指令、设计规范、PC 互动及 Electron 统计章节。修改这些章节、模板路径或适配配置后，用脚手架的 `pnpm test` 对本地模板提交验证两种产物。
 
 ## 配置和发布
 
