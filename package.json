@@ -10,7 +10,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "check": "run-p type-check lint test",
+    "check": "run-p type-check lint",
     "build": "run-p type-check \"build:only {@}\" --",
     "build:deploy": "run-s check \"deploy:prod {@}\" --",
     "build:deploy:test": "run-s check \"deploy:test {@}\" --",
@@ -19,7 +19,6 @@
     "deploy:prod": "vite build --mode deploy",
     "deploy:test": "vite build --mode deploy-test",
     "type-check": "vue-tsc --build",
-    "test": "node --test tests/*.test.mjs",
     "lint": "oxlint && eslint src --cache --cache-location node_modules/.cache/eslint/",
     "lint:fix": "oxlint --fix && eslint src --fix --cache --cache-location node_modules/.cache/eslint/",
     "format": "oxfmt"

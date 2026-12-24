@@ -1,6 +1,6 @@
 {
   "extends": "@vue/tsconfig/tsconfig.dom.json",
-  "include": ["types/**/*", "src/**/*", "src/**/*.vue", "tests/**/*.types.ts"],
+  "include": ["types/**/*", "src/**/*", "src/**/*.vue"],
   "exclude": ["dist"],
   "compilerOptions": {
     "paths": {

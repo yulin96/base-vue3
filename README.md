@@ -31,7 +31,7 @@ pnpm dev
 
 ## 开发检查
 
-`pnpm check` 执行类型、代码和回归检查。用 `sh .codex/review.sh` 启动只读 Codex 会话。推送、强制清理及上传入口的命令审批见 [项目规则](.codex/rules/project.rules)。
+`pnpm check` 并行执行 `pnpm type-check` 和 `pnpm lint`。用 `sh .codex/review.sh` 启动只读 Codex 会话。推送、强制清理及上传入口的命令审批见 [项目规则](.codex/rules/project.rules)。
 
 ## PC 互动项目
 
