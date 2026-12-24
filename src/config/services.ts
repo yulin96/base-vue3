@@ -4,6 +4,7 @@ export const services = {
   },
   mm: {
     baseURL: import.meta.env.VITE_APP_MM_API_URL,
+    h5ProjectId: import.meta.env.VITE_APP_H5_PROJECT_ID?.trim() ?? '',
     realtimeChannel: import.meta.env.VITE_APP_REALTIME_CHANNEL?.trim() ?? '',
   },
   menus: {

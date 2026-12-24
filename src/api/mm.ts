@@ -22,6 +22,15 @@ export type TProjectSwitch = {
   updatedAt: string
 }
 
+export type TH5Share = {
+  projectId: string | null
+  title: string
+  subtitle: string
+  icon: string
+  link: string
+  wechat: { appId: string; timestamp: number; nonceStr: string; signature: string } | null
+}
+
 export type TStatRecordInput = { projectId: string; event: string; title?: string; remark?: string }
 export type TStatRecord = {
   projectId: string
@@ -55,6 +64,7 @@ export type TIpInfo = {
 
 const { get: getProjectSwitch } = useLockRequest(true, 0)
 const { get: getProjectSwitches } = useLockRequest(true, 0)
+const { post: postH5Share } = useLockRequest(true, 0, { silent: true })
 const { post: postStatRecord } = useLockRequest(true, 0, { silent: true })
 const { get: getProjectStats } = useLockRequest(true, 0)
 const { get: getPublicProjects } = useLockRequest()
@@ -70,6 +80,11 @@ export async function apiProjectSwitches(params: { projectId?: number } = {}, co
   return toApiResult(
     getProjectSwitches<ResData<TProjectSwitch[]>>('/switches', params, { ...config, baseURL: services.mm.baseURL }),
   )
+}
+
+export function apiH5Share(data: { url: string; wechat: boolean }, config?: AxiosRequestConfig) {
+  const requestConfig = { ...config, baseURL: services.mm.baseURL, postEncrypt: false }
+  return toApiResult(postH5Share<ResData<TH5Share>>('/h5/share', data, requestConfig))
 }
 
 export function apiRecordStat(data: TStatRecordInput, config?: AxiosRequestConfig) {

@@ -59,10 +59,14 @@ async function handleCheck(env: Record<string, string>, mode: string) {
     { key: 'hm', label: '百度统计', value: env.VITE_APP_HM_BAIDU },
     { key: 'ftp', label: 'FTP上传', value: env.VITE_FTP_DIRNAME },
     { key: 'oss', label: 'OSS上传', value: env.VITE_OSS_ROOT_DIR },
-    { key: 'shareTitle', label: '分享标题', value: env.VITE_APP_SHARE_TITLE },
-    { key: 'shareDesc', label: '分享描述', value: env.VITE_APP_SHARE_DESC },
-    { key: 'shareLink', label: '分享链接', value: env.VITE_APP_SHARE_LINK },
-    { key: 'shareImage', label: '分享图片', value: env.VITE_APP_SHARE_IMGURL },
+    ...(env.VITE_APP_H5_PROJECT_ID?.trim()
+      ? [{ key: 'h5', label: 'H5 项目编号', value: env.VITE_APP_H5_PROJECT_ID }]
+      : [
+          { key: 'shareTitle', label: '分享标题', value: env.VITE_APP_SHARE_TITLE },
+          { key: 'shareDesc', label: '分享描述', value: env.VITE_APP_SHARE_DESC },
+          { key: 'shareLink', label: '分享链接', value: env.VITE_APP_SHARE_LINK },
+          { key: 'shareImage', label: '分享图片', value: env.VITE_APP_SHARE_IMGURL },
+        ]),
   ]
   const title = `${cyan.bold('Build Env Check')} ${dim(`· ${mode}`)}`
   const terminalWidth = process.stdout?.columns || 100
@@ -81,7 +85,15 @@ async function handleCheck(env: Record<string, string>, mode: string) {
       .filter(Boolean)
       .map((check) => renderItem(check as EnvCheckItem))
 
-  const standaloneItems = getRenderedItems(['title', 'storage', 'shareTitle', 'shareDesc', 'shareLink', 'shareImage'])
+  const standaloneItems = getRenderedItems([
+    'title',
+    'storage',
+    'h5',
+    'shareTitle',
+    'shareDesc',
+    'shareLink',
+    'shareImage',
+  ])
   const statsItems = getRenderedItems(['arms', 'hm'])
   const uploadItems = getRenderedItems(['oss', 'ftp'])
   const dividerWidth = Math.min(Math.max(terminalWidth - 2, 32), 96)

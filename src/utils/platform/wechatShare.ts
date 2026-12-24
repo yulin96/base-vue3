@@ -1,16 +1,21 @@
+import type { TH5Share } from '@/api/mm'
 import { isWeChat } from '@/utils/platform/ua'
 
-export async function registerWechatShare() {
-  if (!isWeChat()) return
+export async function registerWechatShare(share?: TH5Share) {
+  if (!isWeChat() || (share && !share.wechat)) return
 
-  const title = import.meta.env.VITE_APP_SHARE_TITLE
-  const desc = import.meta.env.VITE_APP_SHARE_DESC
-  const link = import.meta.env.VITE_APP_SHARE_LINK
-  const imgUrl = import.meta.env.VITE_APP_SHARE_IMGURL
+  const data = share
+    ? { title: share.title, desc: share.subtitle, link: share.link, imgUrl: share.icon }
+    : {
+        title: import.meta.env.VITE_APP_SHARE_TITLE,
+        desc: import.meta.env.VITE_APP_SHARE_DESC,
+        link: getShareLinkWithTimestamp(import.meta.env.VITE_APP_SHARE_LINK),
+        imgUrl: import.meta.env.VITE_APP_SHARE_IMGURL,
+      }
 
   try {
     const { wechatShare } = await import('@/utils/platform/wechat')
-    return await wechatShare({ title, desc, link: getShareLinkWithTimestamp(link), imgUrl })
+    return await wechatShare(data, share?.wechat ?? undefined)
   } catch {
     return false
   }

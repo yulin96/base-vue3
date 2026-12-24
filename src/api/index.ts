@@ -3,6 +3,7 @@ import { services } from '@/config/services'
 import { useLockRequest } from '@/hooks/network/useLockRequest'
 
 export {
+  apiH5Share,
   apiIpInfo,
   apiProjectStats,
   apiProjectSwitch,
@@ -10,7 +11,15 @@ export {
   apiPublicProjects,
   apiRecordStat,
 } from './mm'
-export type { TIpInfo, TProjectStats, TProjectSwitch, TPublicProjects, TStatRecord, TStatRecordInput } from './mm'
+export type {
+  TH5Share,
+  TIpInfo,
+  TProjectStats,
+  TProjectSwitch,
+  TPublicProjects,
+  TStatRecord,
+  TStatRecordInput,
+} from './mm'
 export { apiSendRealtimeMessage } from './realtime'
 export type { RealtimeMessage, RealtimeMessageInput } from './realtime'
 

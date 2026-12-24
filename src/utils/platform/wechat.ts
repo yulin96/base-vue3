@@ -62,28 +62,28 @@ async function applyWechatSdkConfig(data: WechatSdkConfig, debug = false): Promi
   })
 }
 
-export async function ensureWechatSdkReady() {
+async function requestWechatSdkConfig() {
+  const url = location.href.split('#')[0]
+  if (!url) throw new Error('无法获取页面URL')
+  const { data } = await axios.post<{ data?: unknown }>(
+    services.wechat.sdkUrl,
+    toFormData({ url, name: services.wechat.name }),
+  )
+  return data.data
+}
+
+export async function ensureWechatSdkReady(config?: WechatSdkConfig) {
   if (wxConfigIsReady) return
   if (wxConfigPromise) return wxConfigPromise
 
-  const url = location.href.split('#')[0]
-  if (!url) throw new Error('无法获取页面URL')
-
   wxConfigPromise = (async () => {
     try {
-      const { data } = await axios.post<{ data?: unknown }>(
-        services.wechat.sdkUrl,
-        toFormData({
-          url,
-          name: services.wechat.name,
-        }),
-      )
-
-      if (!isWechatSdkConfig(data.data)) {
+      const data = config ?? (await requestWechatSdkConfig())
+      if (!isWechatSdkConfig(data)) {
         throw new Error('微信 JSSDK 配置响应格式错误')
       }
 
-      await applyWechatSdkConfig({ ...data.data, timestamp: Number(data.data.timestamp) })
+      await applyWechatSdkConfig({ ...data, timestamp: Number(data.timestamp) })
       wxConfigIsReady = true
     } finally {
       wxConfigPromise = null
@@ -117,11 +117,11 @@ export type IWxShare = {
   imgUrl?: string
 }
 
-export async function wechatShare(data: IWxShare) {
+export async function wechatShare(data: IWxShare, config?: WechatSdkConfig) {
   const { title, desc, link, imgUrl } = data
 
   try {
-    await ensureWechatSdkReady()
+    await ensureWechatSdkReady(config)
     const wx = await loadWechatSdk()
 
     const shareLink = link || location.href.split('#')[0] || ''

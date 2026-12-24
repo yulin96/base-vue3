@@ -23,6 +23,8 @@ pnpm dev
 
 [Vite 环境变量](.env) 配置业务接口、MM 服务地址、缓存、分享和上传目录。开发环境差异放在 [.env.development](.env.development)。平台服务配置位于 [src/config/services.ts](src/config/services.ts)。
 
+在「H5管理」复制活动的 8 位项目编号，填入 `.env` 的 `VITE_APP_H5_PROJECT_ID`。将页面部署到该活动登记的 HTTPS 网址后，模板自动读取标题、分享图标和微信分享资料，并在「统计 → 访问量」下记录 PV 和 UV。留空则沿用本地分享配置，关闭自动统计。[分享与计数规则](src/api/README.md#h5-分享与访问量)
+
 `VITE_*` 会暴露给客户端。通过进程环境传入 OSS/FTP 账号和密钥。测试上传只切换上传目录，测试后端地址按业务单独配置。OSS 接入域名和交付给用户的资源域名可以不同。
 
 `pnpm build` 运行类型检查和普通构建，`pnpm build:only` 仅构建。`pnpm build:deploy:test` 和 `pnpm build:deploy` 先执行 `pnpm check`，通过后按对应环境构建并上传。

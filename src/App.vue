@@ -2,17 +2,15 @@
 import { Toaster } from 'vue-sonner'
 
 import { useRouteTransition } from '@/hooks/interaction/useRouterTransition'
+import { setupH5 } from '@/plugins/setup/h5'
 import { setupPreloadImg } from '@/plugins/setup/preloadImg'
-import { registerWechatShare } from '@/utils/platform/wechatShare'
 
 import 'vue-sonner/style.css'
 
 const { name } = useRouteTransition()
 
-void registerWechatShare()
+const shareImage = setupH5()
 void setupPreloadImg()
-
-const shareImage = import.meta.env.VITE_APP_SHARE_IMGURL
 </script>
 
 <template>
