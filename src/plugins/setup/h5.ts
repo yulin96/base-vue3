@@ -6,8 +6,11 @@ import { services } from '@/config/services'
 import { isWeChat } from '@/utils/platform/ua'
 import { registerWechatShare } from '@/utils/platform/wechatShare'
 
+const visitEvents = { PV: 'PV（浏览量）', UV: 'UV（独立访客数）' }
+
 async function recordVisit(projectId: string) {
-  const record = (event: 'PV' | 'UV') => apiRecordStat({ projectId, title: '访问量', event }, { timeout: 5000 })
+  const record = (key: keyof typeof visitEvents) =>
+    apiRecordStat({ projectId, title: '访问量', event: visitEvents[key] }, { timeout: 5000 })
   const [, pv] = await record('PV')
   if (pv?.code !== 200 || !pv.data?.date) return
 
