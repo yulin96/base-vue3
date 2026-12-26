@@ -58,7 +58,11 @@ async function initializeH5() {
 let initialization: Promise<string | undefined> | undefined
 
 export function setupH5() {
-  const shareImage = ref(import.meta.env.VITE_APP_SHARE_IMGURL)
+  const shareImage = ref(
+    services.mm.h5ProjectId
+      ? (document.querySelector('link[rel="icon"]')?.getAttribute('href') ?? '')
+      : import.meta.env.VITE_APP_SHARE_IMGURL,
+  )
   initialization ??= initializeH5()
   void initialization.then((icon) => {
     if (icon !== undefined) shareImage.value = icon

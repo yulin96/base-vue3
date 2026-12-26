@@ -3,7 +3,7 @@ import type { Plugin } from 'vite'
 type ShareResponse = {
   code: number
   message?: string
-  data?: { projectId: string; title: string; subtitle: string; link: string; icon: string }
+  data?: { projectId: string; title: string; shareTitle?: string; subtitle: string; link: string; icon: string }
 }
 
 export async function loadH5ShareEnv(env: Record<string, string>) {
@@ -22,10 +22,11 @@ export async function loadH5ShareEnv(env: Record<string, string>) {
     const { code, message, data } = (await response.json()) as ShareResponse
     if (code !== 200) throw new Error(message || `业务码 ${code}`)
     if (data?.projectId !== projectId) throw new Error('返回的 H5 项目编号不匹配')
-    const { title, subtitle, link, icon } = data
+    const { title, shareTitle, subtitle, link, icon } = data
     if (
       typeof title !== 'string' ||
       !title.trim() ||
+      (shareTitle !== undefined && typeof shareTitle !== 'string') ||
       typeof subtitle !== 'string' ||
       typeof link !== 'string' ||
       new URL(link).protocol !== 'https:' ||
@@ -36,7 +37,7 @@ export async function loadH5ShareEnv(env: Record<string, string>) {
     }
     return {
       VITE_APP_TITLE: title,
-      VITE_APP_SHARE_TITLE: title,
+      VITE_APP_SHARE_TITLE: shareTitle?.trim() || title,
       VITE_APP_SHARE_DESC: subtitle,
       VITE_APP_SHARE_LINK: link,
       VITE_APP_SHARE_IMGURL: icon,
@@ -49,6 +50,7 @@ export async function loadH5ShareEnv(env: Record<string, string>) {
 }
 
 export interface VitePluginMetaShareOption {
+  projectId?: string
   pageTitle?: string
   title?: string
   description?: string
@@ -88,18 +90,6 @@ const createMetaShareTags = (option: VitePluginMetaShareOption): string[] =>
     createLinkTag('apple-touch-icon', option.image),
   ].filter((tag): tag is string => Boolean(tag))
 
-const injectMetaShareTags = (html: string, tags: string[]): string => {
-  if (tags.length === 0) return html
-
-  const lineBreak = html.includes('\r\n') ? '\r\n' : '\n'
-  const headMatch = /<head\b[^>]*>(?:\s*<meta\s+charset\s*=[^>]*>)?/i.exec(html)
-  if (!headMatch) return html
-
-  const metaHtml = tags.map((tag) => `    ${tag}`).join(lineBreak)
-  const insertIndex = headMatch.index + headMatch[0].length
-  return `${html.slice(0, insertIndex)}${lineBreak}${metaHtml}${html.slice(insertIndex)}`
-}
-
 export function vitePluginMetaShare(option: VitePluginMetaShareOption): Plugin {
   return {
     name: 'vite-plugin-meta-share',
@@ -110,7 +100,15 @@ export function vitePluginMetaShare(option: VitePluginMetaShareOption): Plugin {
         const page = html.replace(/%VITE_APP_(TITLE|SHARE_IMGURL)%/g, (_, key) =>
           escapeHtmlAttribute((key === 'TITLE' ? option.pageTitle : option.image) ?? ''),
         )
-        return injectMetaShareTags(page, createMetaShareTags(option))
+        const sections = [...page.matchAll(/<!-- share:start -->\s*([\s\S]*?)\s*<!-- share:end -->/g)]
+        if (sections.length !== 1) throw new Error('index.html 必须包含一个完整的分享区域')
+        const { projectId } = option
+        const tags = [sections[0][1], ...createMetaShareTags(option)]
+        if (projectId) {
+          tags.unshift(`<!-- mm-share:start project=${projectId} -->`)
+          tags.push('<!-- mm-share:end -->')
+        }
+        return page.replace(sections[0][0], () => tags.join(page.includes('\r\n') ? '\r\n    ' : '\n    '))
       },
     },
   }

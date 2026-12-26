@@ -25,6 +25,7 @@ export type TProjectSwitch = {
 export type TH5Share = {
   projectId: string | null
   title: string
+  shareTitle?: string
   subtitle: string
   icon: string
   link: string

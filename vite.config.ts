@@ -76,6 +76,7 @@ export default defineConfig(async ({ command, mode }) => {
     preBuildPlugins.push(
       buildCheck(env, mode),
       vitePluginMetaShare({
+        projectId: env.VITE_APP_H5_PROJECT_ID?.trim(),
         pageTitle: env.VITE_APP_TITLE,
         title: env.VITE_APP_SHARE_TITLE,
         description: env.VITE_APP_SHARE_DESC,

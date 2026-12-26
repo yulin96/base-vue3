@@ -5,7 +5,7 @@ export async function registerWechatShare(share?: TH5Share) {
   if (!isWeChat() || (share && !share.wechat)) return
 
   const data = share
-    ? { title: share.title, desc: share.subtitle, link: share.link, imgUrl: share.icon }
+    ? { title: share.shareTitle?.trim() || share.title, desc: share.subtitle, link: share.link, imgUrl: share.icon }
     : {
         title: import.meta.env.VITE_APP_SHARE_TITLE,
         desc: import.meta.env.VITE_APP_SHARE_DESC,
