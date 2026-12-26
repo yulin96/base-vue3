@@ -33,12 +33,13 @@ export default defineConfig(async ({ command, mode }) => {
 
   const preBuildPlugins: PluginOption[] = []
   const postBuildPlugins: PluginOption[] = []
+  const shareDefines: Record<string, string> = {}
   let postcssPresetEnvPlugin: ReturnType<(typeof import('postcss-preset-env'))['default']> | undefined
 
   if (isBuild) {
     const [
       { buildCheck },
-      { vitePluginMetaShare },
+      { loadH5ShareEnv, vitePluginMetaShare },
       { vitePluginOrganizeResource },
       { default: legacy },
       { default: postcssPresetEnv },
@@ -56,6 +57,14 @@ export default defineConfig(async ({ command, mode }) => {
       import('vite-plugin-upload'),
     ])
 
+    const shareEnv = await loadH5ShareEnv(env)
+    if (shareEnv) {
+      Object.assign(env, shareEnv)
+      for (const [key, value] of Object.entries(shareEnv)) {
+        shareDefines[`import.meta.env.${key}`] = JSON.stringify(value)
+      }
+    }
+
     postcssPresetEnvPlugin = postcssPresetEnv({
       browsers: ['ios >= 13', 'chrome >= 87', 'safari >= 13'],
       autoprefixer: {},
@@ -67,7 +76,7 @@ export default defineConfig(async ({ command, mode }) => {
     preBuildPlugins.push(
       buildCheck(env, mode),
       vitePluginMetaShare({
-        enable: true,
+        pageTitle: env.VITE_APP_TITLE,
         title: env.VITE_APP_SHARE_TITLE,
         description: env.VITE_APP_SHARE_DESC,
         link: env.VITE_APP_SHARE_LINK,
@@ -177,6 +186,7 @@ export default defineConfig(async ({ command, mode }) => {
 
   return {
     define: {
+      ...shareDefines,
       __ARMSEndpoint: JSON.stringify(process.env.ARMSEndpoint),
     },
     plugins: [
